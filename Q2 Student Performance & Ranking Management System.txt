@@ -1,0 +1,306 @@
+Student Performance & Ranking Management System
+A college wants to maintain student academic records in a digital system. The system should allow users to add, update, delete, and display student records containing details such as Roll Number, Name, Program, and Marks. Faculty members should be able to search for a student using Roll Number and arrange student records based on Roll Number, Name, or Total Marks to generate merit lists. The system should use arrays to store student records and implement appropriate searching and sorting algorithms to efficiently manage and analyze student performance
+CODE:
+ 
+#include <stdio.h>
+#include <string.h>
+ 
+#define MAX 100
+ 
+struct Student {
+   int roll;
+   char name[50];
+   char program[30];
+   float marks;
+};
+ 
+struct Student s[MAX];
+int n = 0;
+ 
+// Add student
+void addStudent() {
+   if (n >= MAX) {
+       printf("Student limit reached!\n");
+       return;
+   }
+ 
+   printf("Enter Roll Number: ");
+   scanf("%d", &s[n].roll);
+ 
+   for (int i = 0; i < n; i++) {
+       if (s[i].roll == s[n].roll) {
+           printf("Roll Number already exists!\n");
+           return;
+       }
+   }
+ 
+   printf("Enter Name: ");
+   scanf(" %49[^\n]", s[n].name);
+ 
+   printf("Enter Program: ");
+   scanf(" %29[^\n]", s[n].program);
+ 
+   printf("Enter Total Marks: ");
+   scanf("%f", &s[n].marks);
+ 
+   n++;
+   printf("\nStudent added successfully!\n");
+}
+ 
+// Display students
+void displayStudents() {
+   if (n == 0) {
+       printf("No student records found!\n");
+       return;
+   }
+ 
+   printf("\nRoll No.\tName\t\tProgram\t\tMarks\n");
+ 
+   for (int i = 0; i < n; i++) {
+       printf("%d\t\t%s\t\t%s\t\t%.2f\n",
+              s[i].roll, s[i].name,
+              s[i].program, s[i].marks);
+   }
+}
+ 
+// Search student by roll number
+void searchStudent() {
+   int roll, found = 0;
+ 
+   printf("Enter Roll Number to search: ");
+   scanf("%d", &roll);
+ 
+   for (int i = 0; i < n; i++) {
+       if (s[i].roll == roll) {
+           printf("\nStudent Found!\n");
+           printf("Roll Number: %d\n", s[i].roll);
+           printf("Name: %s\n", s[i].name);
+           printf("Program: %s\n", s[i].program);
+           printf("Marks: %.2f\n", s[i].marks);
+           found = 1;
+           break;
+       }
+   }
+ 
+   if (!found)
+       printf("Student not found!\n");
+}
+ 
+// Update student
+void updateStudent() {
+   int roll, found = 0;
+ 
+   printf("Enter Roll Number to update: ");
+   scanf("%d", &roll);
+ 
+   for (int i = 0; i < n; i++) {
+       if (s[i].roll == roll) {
+           printf("Enter New Name: ");
+           scanf(" %49[^\n]", s[i].name);
+ 
+           printf("Enter New Program: ");
+           scanf(" %29[^\n]", s[i].program);
+ 
+           printf("Enter New Marks: ");
+           scanf("%f", &s[i].marks);
+ 
+           printf("Student record updated successfully!\n");
+           found = 1;
+           break;
+       }
+   }
+ 
+   if (!found)
+       printf("Student not found!\n");
+}
+ 
+// Delete student
+void deleteStudent() {
+   int roll, found = 0;
+ 
+   printf("Enter Roll Number to delete: ");
+   scanf("%d", &roll);
+ 
+   for (int i = 0; i < n; i++) {
+       if (s[i].roll == roll) {
+           for (int j = i; j < n - 1; j++) {
+               s[j] = s[j + 1];
+           }
+ 
+           n--;
+           found = 1;
+           printf("Student deleted successfully!\n");
+           break;
+       }
+   }
+ 
+   if (!found)
+       printf("Student not found!\n");
+}
+ 
+// Sort by roll number
+void sortByRoll() {
+   struct Student temp;
+ 
+   for (int i = 0; i < n - 1; i++) {
+       for (int j = 0; j < n - i - 1; j++) {
+           if (s[j].roll > s[j + 1].roll) {
+               temp = s[j];
+               s[j] = s[j + 1];
+               s[j + 1] = temp;
+           }
+       }
+   }
+ 
+   printf("Records sorted by Roll Number!\n");
+   displayStudents();
+}
+ 
+// Sort by name
+void sortByName() {
+   struct Student temp;
+ 
+   for (int i = 0; i < n - 1; i++) {
+       for (int j = 0; j < n - i - 1; j++) {
+           if (strcmp(s[j].name, s[j + 1].name) > 0) {
+               temp = s[j];
+               s[j] = s[j + 1];
+               s[j + 1] = temp;
+           }
+       }
+   }
+ 
+   printf("Records sorted by Name!\n");
+   displayStudents();
+}
+ 
+// Sort by marks
+void sortByMarks() {
+   struct Student temp;
+ 
+   for (int i = 0; i < n - 1; i++) {
+       for (int j = 0; j < n - i - 1; j++) {
+           if (s[j].marks < s[j + 1].marks) {
+               temp = s[j];
+               s[j] = s[j + 1];
+               s[j + 1] = temp;
+           }
+       }
+   }
+ 
+   printf("Merit List (Highest Marks First):\n");
+   displayStudents();
+}
+ 
+// Main function
+int main() {
+   int choice;
+ 
+   do {
+       printf("\n===== STUDENT PERFORMANCE & RANKING SYSTEM =====\n");
+       printf("1. Add Student\n");
+       printf("2. Update Student\n");
+       printf("3. Delete Student\n");
+       printf("4. Display Students\n");
+       printf("5. Search Student by Roll Number\n");
+       printf("6. Sort by Roll Number\n");
+       printf("7. Sort by Name\n");
+       printf("8. Generate Merit List\n");
+       printf("9. Exit\n");
+ 
+       printf("\nEnter your choice: ");
+       scanf("%d", &choice);
+ 
+       switch (choice) {
+           case 1: addStudent(); break;
+           case 2: updateStudent(); break;
+           case 3: deleteStudent(); break;
+           case 4: displayStudents(); break;
+           case 5: searchStudent(); break;
+           case 6: sortByRoll(); break;
+           case 7: sortByName(); break;
+           case 8: sortByMarks(); break;
+           case 9: printf("Exiting system...\n"); break;
+           default: printf("Invalid choice!\n");
+       }
+ 
+   } while (choice != 9);
+ 
+   return 0;
+}
+OUTPUT:
+===== STUDENT PERFORMANCE & RANKING SYSTEM =====
+ 
+1. Add Student
+2. Update Student
+3. Delete Student
+4. Display Students
+5. Search Student by Roll Number
+6. Sort by Roll Number
+7. Sort by Name
+8. Generate Merit List
+9. Exit
+ 
+Enter your choice: 1
+ 
+Enter Roll Number: 101
+Enter Name: Anjali
+Enter Program: AIML
+Enter Total Marks: 450
+ 
+Student added successfully!
+ 
+Enter your choice: 1
+ 
+Enter Roll Number: 102
+Enter Name: Rahul
+Enter Program: CSE
+Enter Total Marks: 420
+ 
+Student added successfully!
+ 
+Enter your choice: 1
+ 
+Enter Roll Number: 103
+Enter Name: Priya
+Enter Program: AIML
+Enter Total Marks: 480
+ 
+Student added successfully!
+ 
+Enter your choice: 4
+ 
+Roll No.    Name       Program    Marks
+101         Anjali     AIML       450.00
+102         Rahul      CSE        420.00
+103         Priya      AIML       480.00
+ 
+Enter your choice: 5
+ 
+Enter Roll Number to search: 102
+ 
+Student Found!
+Roll Number: 102
+Name: Rahul
+Program: CSE
+Marks: 420.00
+ 
+Enter your choice: 8
+ 
+Merit List (Highest Marks First):
+ 
+Roll No.    Name       Program    Marks
+103         Priya      AIML       480.00
+101         Anjali     AIML       450.00
+102         Rahul      CSE        420.00
+ 
+Enter your choice: 9
+ 
+Exiting system...
+
+
+
+
+
+NAME : ANUJA KENJALE 
+ROLL NO : 78

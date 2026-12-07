@@ -1,0 +1,346 @@
+Courier Delivery Route Optimization System
+A courier company wants to optimize parcel delivery between warehouses and delivery centers. The system should represent delivery locations as a graph, identify all reachable locations, determine the shortest delivery route, and design a minimum-cost transportation network for efficient parcel distribution.
+CODE:
+#include <stdio.h>
+#include <limits.h>
+ 
+#define V 6
+ 
+char *locations[V] = {
+   "Warehouse", "CenterA", "CenterB",
+   "CenterC", "CenterD", "CenterE"
+};
+ 
+int graph[V][V] = {0};
+ 
+// Add Delivery Route
+void addRoute(int u, int v, int cost) {
+   graph[u][v] = cost;
+   graph[v][u] = cost;
+ 
+   printf("Delivery route added successfully!\n");
+}
+ 
+// Display Graph
+void displayGraph() {
+   int i, j;
+ 
+   printf("\nDelivery Network:\n");
+ 
+   for (i = 0; i < V; i++) {
+       printf("%s -> ", locations[i]);
+ 
+       for (j = 0; j < V; j++) {
+           if (graph[i][j] != 0)
+               printf("%s(%d) ", locations[j], graph[i][j]);
+       }
+ 
+       printf("\n");
+   }
+}
+ 
+// BFS - Find Reachable Locations
+void BFS(int start) {
+   int visited[V] = {0};
+   int queue[V];
+   int front = 0, rear = 0;
+ 
+   visited[start] = 1;
+   queue[rear++] = start;
+ 
+   printf("Reachable Locations (BFS): ");
+ 
+   while (front < rear) {
+       int u = queue[front++];
+ 
+       printf("%s ", locations[u]);
+ 
+       for (int v = 0; v < V; v++) {
+           if (graph[u][v] != 0 && !visited[v]) {
+               visited[v] = 1;
+               queue[rear++] = v;
+           }
+       }
+   }
+ 
+   printf("\n");
+}
+ 
+// DFS - Explore Delivery Network
+void DFSUtil(int u, int visited[]) {
+   visited[u] = 1;
+   printf("%s ", locations[u]);
+ 
+   for (int v = 0; v < V; v++) {
+       if (graph[u][v] != 0 && !visited[v])
+           DFSUtil(v, visited);
+   }
+}
+ 
+void DFS(int start) {
+   int visited[V] = {0};
+ 
+   printf("DFS Traversal: ");
+   DFSUtil(start, visited);
+ 
+   printf("\n");
+}
+ 
+// Dijkstra's Algorithm
+void dijkstra(int src, int dest) {
+   int dist[V], visited[V] = {0};
+   int parent[V];
+   int i, count;
+ 
+   for (i = 0; i < V; i++) {
+       dist[i] = INT_MAX;
+       parent[i] = -1;
+   }
+ 
+   dist[src] = 0;
+ 
+   for (count = 0; count < V; count++) {
+       int min = INT_MAX;
+       int u = -1;
+ 
+       for (i = 0; i < V; i++) {
+           if (!visited[i] && dist[i] < min) {
+               min = dist[i];
+               u = i;
+           }
+       }
+ 
+       if (u == -1)
+           break;
+ 
+       visited[u] = 1;
+ 
+       for (int v = 0; v < V; v++) {
+           if (graph[u][v] != 0 && !visited[v] &&
+               dist[u] != INT_MAX &&
+               dist[u] + graph[u][v] < dist[v]) {
+ 
+               dist[v] = dist[u] + graph[u][v];
+               parent[v] = u;
+           }
+       }
+   }
+ 
+   if (dist[dest] == INT_MAX) {
+       printf("No delivery route available!\n");
+       return;
+   }
+ 
+   printf("Shortest Delivery Cost: %d\n", dist[dest]);
+ 
+   int path[V], len = 0;
+   int current = dest;
+ 
+   while (current != -1) {
+       path[len++] = current;
+       current = parent[current];
+   }
+ 
+   printf("Shortest Delivery Route: ");
+ 
+   for (i = len - 1; i >= 0; i--)
+       printf("%s ", locations[path[i]]);
+ 
+   printf("\n");
+}
+ 
+// Prim's Algorithm - Minimum Spanning Tree
+void primMST() {
+   int key[V], parent[V], mst[V] = {0};
+   int i, count, totalCost = 0;
+ 
+   for (i = 0; i < V; i++) {
+       key[i] = INT_MAX;
+       parent[i] = -1;
+   }
+ 
+   key[0] = 0;
+ 
+   for (count = 0; count < V; count++) {
+       int min = INT_MAX;
+       int u = -1;
+ 
+       for (i = 0; i < V; i++) {
+           if (!mst[i] && key[i] < min) {
+               min = key[i];
+               u = i;
+           }
+       }
+ 
+       if (u == -1) {
+           printf("Delivery network is disconnected!\n");
+           return;
+       }
+ 
+       mst[u] = 1;
+       totalCost += key[u];
+ 
+       for (int v = 0; v < V; v++) {
+           if (graph[u][v] != 0 && !mst[v] &&
+               graph[u][v] < key[v]) {
+ 
+               key[v] = graph[u][v];
+               parent[v] = u;
+           }
+       }
+   }
+ 
+   printf("\nMinimum Cost Transportation Network:\n");
+ 
+   for (i = 1; i < V; i++) {
+       printf("%s - %s : %d\n",
+              locations[parent[i]],
+              locations[i],
+              key[i]);
+   }
+ 
+   printf("Total Minimum Cost: %d\n", totalCost);
+}
+ 
+// Main Function
+int main() {
+   int choice, u, v, cost;
+ 
+   // Sample Delivery Routes
+   addRoute(0, 1, 4);
+   addRoute(0, 2, 2);
+   addRoute(1, 2, 1);
+   addRoute(1, 3, 5);
+   addRoute(2, 3, 8);
+   addRoute(2, 4, 10);
+   addRoute(3, 4, 2);
+   addRoute(3, 5, 6);
+   addRoute(4, 5, 3);
+ 
+   do {
+       printf("\n===== COURIER DELIVERY ROUTE SYSTEM =====\n");
+       printf("1. Display Delivery Network\n");
+       printf("2. Find Reachable Locations (BFS)\n");
+       printf("3. Explore Network (DFS)\n");
+       printf("4. Shortest Delivery Route (Dijkstra)\n");
+       printf("5. Minimum Cost Network (Prim)\n");
+       printf("6. Add Delivery Route\n");
+       printf("7. Exit\n");
+ 
+       printf("Enter choice: ");
+       scanf("%d", &choice);
+ 
+       switch (choice) {
+       case 1:
+           displayGraph();
+           break;
+ 
+       case 2:
+           printf("Enter starting location (0-5): ");
+           scanf("%d", &u);
+ 
+           if (u >= 0 && u < V)
+               BFS(u);
+           else
+               printf("Invalid location!\n");
+           break;
+ 
+       case 3:
+           printf("Enter starting location (0-5): ");
+           scanf("%d", &u);
+ 
+           if (u >= 0 && u < V)
+               DFS(u);
+           else
+               printf("Invalid location!\n");
+           break;
+ 
+       case 4:
+           printf("Enter source and destination (0-5): ");
+           scanf("%d %d", &u, &v);
+ 
+           if (u >= 0 && u < V && v >= 0 && v < V)
+               dijkstra(u, v);
+           else
+               printf("Invalid location!\n");
+           break;
+ 
+       case 5:
+           primMST();
+           break;
+ 
+       case 6:
+           printf("Enter source, destination and delivery cost: ");
+           scanf("%d %d %d", &u, &v, &cost);
+ 
+           if (u >= 0 && u < V && v >= 0 && v < V &&
+               u != v && cost > 0)
+               addRoute(u, v, cost);
+           else
+               printf("Invalid route details!\n");
+           break;
+ 
+       case 7:
+           printf("Exiting Courier Delivery System...\n");
+           break;
+ 
+       default:
+           printf("Invalid choice!\n");
+       }
+ 
+   } while (choice != 7);
+ 
+   return 0;
+}
+OUTPUT:
+===== COURIER DELIVERY ROUTE SYSTEM =====
+ 
+1. Display Delivery Network
+2. Find Reachable Locations (BFS)
+3. Explore Network (DFS)
+4. Shortest Delivery Route (Dijkstra)
+5. Minimum Cost Network (Prim)
+6. Add Delivery Route
+7. Exit
+ 
+Enter choice: 1
+ 
+Delivery Network:
+Warehouse -> CenterA(4) CenterB(2)
+CenterA -> Warehouse(4) CenterB(1) CenterC(5)
+CenterB -> Warehouse(2) CenterA(1) CenterC(8) CenterD(10)
+CenterC -> CenterA(5) CenterB(8) CenterD(2) CenterE(6)
+CenterD -> CenterB(10) CenterC(2) CenterE(3)
+CenterE -> CenterC(6) CenterD(3)
+ 
+Enter choice: 2
+Enter starting location (0-5): 0
+Reachable Locations (BFS): Warehouse CenterA CenterB CenterC CenterD CenterE
+ 
+Enter choice: 3
+Enter starting location (0-5): 0
+DFS Traversal: Warehouse CenterA CenterB CenterC CenterD CenterE
+ 
+Enter choice: 4
+Enter source and destination (0-5): 0 5
+Shortest Delivery Cost: 13
+Shortest Delivery Route: Warehouse CenterB CenterA CenterC CenterD CenterE
+ 
+Enter choice: 5
+ 
+Minimum Cost Transportation Network:
+Warehouse - CenterB : 2
+CenterB - CenterA : 1
+CenterA - CenterC : 5
+CenterC - CenterD : 2
+CenterD - CenterE : 3
+Total Minimum Cost: 13
+ 
+Enter choice: 7
+Exiting Courier Delivery System...
+
+
+
+
+NAME: ANUJA KENJALE
+ROLL NO: 78

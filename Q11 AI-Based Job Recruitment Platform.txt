@@ -1,0 +1,396 @@
+AI-Based Job Recruitment Platform
+A recruitment company requires a system to efficiently manage candidate profiles and the hiring process. The system should allow recruiters to add, update, remove, and search candidate records based on a unique Candidate ID. Candidate record should be organized using a Binary Search Tree (BST) to enable efficient searching. The system should generate candidate reports using Preorder, Inorder, Postorder, and Level-order tree traversals. To assist recruiters in selecting the most suitable candidates, applicants should be ranked according to their skill scores and interview performance using a Binary Heap.
+CODE:
+#include <iostream>
+#include <queue>
+#include <string>
+#include <algorithm>
+using namespace std;
+ 
+// Candidate Node for BST
+struct Candidate {
+   int id;
+   string name;
+   string skills;
+   float skillScore;
+   float interviewScore;
+   Candidate *left, *right;
+ 
+   Candidate(int i, string n, string s, float ss, float is) {
+       id = i;
+       name = n;
+       skills = s;
+       skillScore = ss;
+       interviewScore = is;
+       left = right = NULL;
+   }
+};
+ 
+// Binary Heap for Candidate Ranking
+priority_queue<pair<float, string>> candidateHeap;
+ 
+// Add Candidate
+Candidate* addCandidate(Candidate* root, int id, string name,
+                       string skills, float skillScore,
+                       float interviewScore) {
+   if (root == NULL) {
+       cout << "Candidate added successfully!" << endl;
+       return new Candidate(id, name, skills, skillScore, interviewScore);
+   }
+ 
+   if (id < root->id)
+       root->left = addCandidate(root->left, id, name, skills,
+                                 skillScore, interviewScore);
+   else if (id > root->id)
+       root->right = addCandidate(root->right, id, name, skills,
+                                  skillScore, interviewScore);
+   else
+       cout << "Candidate ID already exists!" << endl;
+ 
+   return root;
+}
+ 
+// Search Candidate
+Candidate* searchCandidate(Candidate* root, int id) {
+   if (root == NULL || root->id == id)
+       return root;
+ 
+   if (id < root->id)
+       return searchCandidate(root->left, id);
+ 
+   return searchCandidate(root->right, id);
+}
+ 
+// Update Candidate
+void updateCandidate(Candidate* root, int id) {
+   Candidate* temp = searchCandidate(root, id);
+ 
+   if (temp == NULL) {
+       cout << "Candidate not found!" << endl;
+       return;
+   }
+ 
+   cout << "Enter new name: ";
+   cin >> temp->name;
+ 
+   cout << "Enter new skills: ";
+   cin >> temp->skills;
+ 
+   cout << "Enter new skill score: ";
+   cin >> temp->skillScore;
+ 
+   cout << "Enter new interview score: ";
+   cin >> temp->interviewScore;
+ 
+   cout << "Candidate updated successfully!" << endl;
+}
+ 
+// Find Minimum Node
+Candidate* findMin(Candidate* root) {
+   while (root && root->left != NULL)
+       root = root->left;
+ 
+   return root;
+}
+ 
+// Remove Candidate
+Candidate* removeCandidate(Candidate* root, int id) {
+   if (root == NULL)
+       return NULL;
+ 
+   if (id < root->id)
+       root->left = removeCandidate(root->left, id);
+ 
+   else if (id > root->id)
+       root->right = removeCandidate(root->right, id);
+ 
+   else {
+       if (root->left == NULL) {
+           Candidate* temp = root->right;
+           delete root;
+           cout << "Candidate removed successfully!" << endl;
+           return temp;
+       }
+ 
+       else if (root->right == NULL) {
+           Candidate* temp = root->left;
+           delete root;
+           cout << "Candidate removed successfully!" << endl;
+           return temp;
+       }
+ 
+       Candidate* temp = findMin(root->right);
+ 
+       root->id = temp->id;
+       root->name = temp->name;
+       root->skills = temp->skills;
+       root->skillScore = temp->skillScore;
+       root->interviewScore = temp->interviewScore;
+ 
+       root->right = removeCandidate(root->right, temp->id);
+   }
+ 
+   return root;
+}
+ 
+// Display Candidate Details
+void displayCandidate(Candidate* root) {
+   if (root == NULL) return;
+ 
+   cout << "ID: " << root->id
+        << " | Name: " << root->name
+        << " | Skills: " << root->skills
+        << " | Skill Score: " << root->skillScore
+        << " | Interview Score: " << root->interviewScore
+        << endl;
+}
+ 
+// Preorder Traversal
+void preorder(Candidate* root) {
+   if (root == NULL) return;
+ 
+   displayCandidate(root);
+   preorder(root->left);
+   preorder(root->right);
+}
+ 
+// Inorder Traversal
+void inorder(Candidate* root) {
+   if (root == NULL) return;
+ 
+   inorder(root->left);
+   displayCandidate(root);
+   inorder(root->right);
+}
+ 
+// Postorder Traversal
+void postorder(Candidate* root) {
+   if (root == NULL) return;
+ 
+   postorder(root->left);
+   postorder(root->right);
+   displayCandidate(root);
+}
+ 
+// Level Order Traversal
+void levelOrder(Candidate* root) {
+   if (root == NULL) return;
+ 
+   queue<Candidate*> q;
+   q.push(root);
+ 
+   while (!q.empty()) {
+       Candidate* temp = q.front();
+       q.pop();
+ 
+       displayCandidate(temp);
+ 
+       if (temp->left != NULL)
+           q.push(temp->left);
+ 
+       if (temp->right != NULL)
+           q.push(temp->right);
+   }
+}
+ 
+// Add Candidate to Priority Heap
+void rankCandidate(Candidate* root) {
+   if (root == NULL) return;
+ 
+   float totalScore =
+       (root->skillScore + root->interviewScore) / 2;
+ 
+   candidateHeap.push({totalScore,
+                       root->name + " (ID: " + to_string(root->id) + ")"});
+ 
+   rankCandidate(root->left);
+   rankCandidate(root->right);
+}
+ 
+// Main Function
+int main() {
+   Candidate* root = NULL;
+   int choice, id;
+   string name, skills;
+   float skillScore, interviewScore;
+ 
+   do {
+       cout << "\n===== AI JOB RECRUITMENT PLATFORM =====\n";
+       cout << "1. Add Candidate\n";
+       cout << "2. Update Candidate\n";
+       cout << "3. Remove Candidate\n";
+       cout << "4. Search Candidate\n";
+       cout << "5. Preorder Report\n";
+       cout << "6. Inorder Report\n";
+       cout << "7. Postorder Report\n";
+       cout << "8. Level Order Report\n";
+       cout << "9. Generate Candidate Ranking\n";
+       cout << "10. Display Top Ranked Candidate\n";
+       cout << "11. Exit\n";
+       cout << "Enter choice: ";
+       cin >> choice;
+ 
+       switch (choice) {
+       case 1:
+           cout << "Enter Candidate ID: ";
+           cin >> id;
+           cout << "Enter Name: ";
+           cin >> name;
+           cout << "Enter Skills: ";
+           cin >> skills;
+           cout << "Enter Skill Score: ";
+           cin >> skillScore;
+           cout << "Enter Interview Score: ";
+           cin >> interviewScore;
+ 
+           root = addCandidate(root, id, name, skills,
+                               skillScore, interviewScore);
+           break;
+ 
+       case 2:
+           cout << "Enter Candidate ID to update: ";
+           cin >> id;
+           updateCandidate(root, id);
+           break;
+ 
+       case 3:
+           cout << "Enter Candidate ID to remove: ";
+           cin >> id;
+ 
+           if (searchCandidate(root, id) != NULL)
+               root = removeCandidate(root, id);
+           else
+               cout << "Candidate not found!" << endl;
+           break;
+ 
+       case 4: {
+           cout << "Enter Candidate ID to search: ";
+           cin >> id;
+ 
+           Candidate* temp = searchCandidate(root, id);
+ 
+           if (temp != NULL)
+               displayCandidate(temp);
+           else
+               cout << "Candidate not found!" << endl;
+           break;
+       }
+ 
+       case 5:
+           cout << "\nPreorder Candidate Report:\n";
+           preorder(root);
+           break;
+ 
+       case 6:
+           cout << "\nInorder Candidate Report:\n";
+           inorder(root);
+           break;
+ 
+       case 7:
+           cout << "\nPostorder Candidate Report:\n";
+           postorder(root);
+           break;
+ 
+       case 8:
+           cout << "\nLevel Order Candidate Report:\n";
+           levelOrder(root);
+           break;
+ 
+       case 9:
+           while (!candidateHeap.empty())
+               candidateHeap.pop();
+ 
+           rankCandidate(root);
+           cout << "Candidate ranking generated successfully!" << endl;
+           break;
+ 
+       case 10:
+           if (!candidateHeap.empty()) {
+               cout << "Top Ranked Candidate: "
+                    << candidateHeap.top().second
+                    << " | Score: "
+                    << candidateHeap.top().first << endl;
+           } else {
+               cout << "Please generate candidate ranking first!" << endl;
+           }
+           break;
+ 
+       case 11:
+           cout << "Exiting Recruitment System..." << endl;
+           break;
+ 
+       default:
+           cout << "Invalid choice!" << endl;
+       }
+ 
+   } while (choice != 11);
+ 
+   return 0;
+}
+OUTPUT:
+===== AI JOB RECRUITMENT PLATFORM =====
+ 
+1. Add Candidate
+2. Update Candidate
+3. Remove Candidate
+4. Search Candidate
+5. Preorder Report
+6. Inorder Report
+7. Postorder Report
+8. Level Order Report
+9. Generate Candidate Ranking
+10. Display Top Ranked Candidate
+11. Exit
+ 
+Enter choice: 1
+Enter Candidate ID: 102
+Enter Name: Rahul
+Enter Skills: Python
+Enter Skill Score: 85
+Enter Interview Score: 90
+Candidate added successfully!
+ 
+Enter choice: 1
+Enter Candidate ID: 101
+Enter Name: Anjali
+Enter Skills: Java
+Enter Skill Score: 92
+Enter Interview Score: 88
+Candidate added successfully!
+ 
+Enter choice: 1
+Enter Candidate ID: 103
+Enter Name: Priya
+Enter Skills: Cpp
+Enter Skill Score: 80
+Enter Interview Score: 85
+Candidate added successfully!
+ 
+Enter choice: 4
+Enter Candidate ID to search: 101
+ID: 101 | Name: Anjali | Skills: Java | Skill Score: 92 | Interview Score: 88
+ 
+Enter choice: 6
+ 
+Inorder Candidate Report:
+ID: 101 | Name: Anjali | Skills: Java | Skill Score: 92 | Interview Score: 88
+ID: 102 | Name: Rahul | Skills: Python | Skill Score: 85 | Interview Score: 90
+ID: 103 | Name: Priya | Skills: Cpp | Skill Score: 80 | Interview Score: 85
+ 
+Enter choice: 9
+Candidate ranking generated successfully!
+ 
+Enter choice: 10
+Top Ranked Candidate: Anjali (ID: 101) | Score: 90
+ 
+Enter choice: 3
+Enter Candidate ID to remove: 103
+Candidate removed successfully!
+ 
+Enter choice: 11
+Exiting Recruitment System... 
+
+
+
+NAME : ANUJA KENJALE 
+ROLL NO : 78

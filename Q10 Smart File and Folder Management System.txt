@@ -1,0 +1,381 @@
+Smart File and Folder Management System
+A computer operating system requires a system to organize files and folders in a hierarchical directory structure. The system should allow users to create, delete, search, and display files and folders efficiently. The directory structure should be represented using a Tree, while file records should be organized using a Binary Search Tree (BST) for faster searching. The system should support Preorder, Inorder, Postorder, and Level-order traversals to display the directory structure in different ways. Frequently accessed files or high-priority system tasks should be managed using a Binary Heap to ensure efficient task scheduling.
+CODE:
+#include <iostream>
+#include <queue>
+#include <vector>
+#include <string>
+using namespace std;
+ 
+// Tree Node for Directory Structure
+struct DirNode {
+   string name;
+   vector<DirNode*> children;
+ 
+   DirNode(string n) {
+       name = n;
+   }
+};
+ 
+// BST Node for File Records
+struct BSTNode {
+   string filename;
+   BSTNode *left, *right;
+ 
+   BSTNode(string name) {
+       filename = name;
+       left = right = NULL;
+   }
+};
+ 
+// Binary Heap for Frequently Accessed Files
+priority_queue<pair<int, string>> fileHeap;
+ 
+// Create Directory
+DirNode* createDirectory(DirNode* root, string name) {
+   DirNode* newDir = new DirNode(name);
+   root->children.push_back(newDir);
+   cout << "Folder created: " << name << endl;
+   return newDir;
+}
+ 
+// Create File in BST
+BSTNode* insertFile(BSTNode* root, string filename) {
+   if (root == NULL) {
+       cout << "File created: " << filename << endl;
+       return new BSTNode(filename);
+   }
+ 
+   if (filename < root->filename)
+       root->left = insertFile(root->left, filename);
+   else if (filename > root->filename)
+       root->right = insertFile(root->right, filename);
+   else
+       cout << "File already exists!" << endl;
+ 
+   return root;
+}
+ 
+// Search File in BST
+bool searchFile(BSTNode* root, string filename) {
+   if (root == NULL)
+       return false;
+ 
+   if (root->filename == filename)
+       return true;
+ 
+   if (filename < root->filename)
+       return searchFile(root->left, filename);
+ 
+   return searchFile(root->right, filename);
+}
+ 
+// Find Minimum Node
+BSTNode* findMin(BSTNode* root) {
+   while (root && root->left)
+       root = root->left;
+   return root;
+}
+ 
+// Delete File from BST
+BSTNode* deleteFile(BSTNode* root, string filename) {
+   if (root == NULL)
+       return NULL;
+ 
+   if (filename < root->filename)
+       root->left = deleteFile(root->left, filename);
+ 
+   else if (filename > root->filename)
+       root->right = deleteFile(root->right, filename);
+ 
+   else {
+       if (root->left == NULL) {
+           BSTNode* temp = root->right;
+           delete root;
+           return temp;
+       }
+ 
+       if (root->right == NULL) {
+           BSTNode* temp = root->left;
+           delete root;
+           return temp;
+       }
+ 
+       BSTNode* temp = findMin(root->right);
+       root->filename = temp->filename;
+       root->right = deleteFile(root->right, temp->filename);
+   }
+ 
+   return root;
+}
+ 
+// Tree Traversals
+void preorder(DirNode* root) {
+   if (!root) return;
+ 
+   cout << root->name << " ";
+   for (auto child : root->children)
+       preorder(child);
+}
+ 
+void postorder(DirNode* root) {
+   if (!root) return;
+ 
+   for (auto child : root->children)
+       postorder(child);
+ 
+   cout << root->name << " ";
+}
+ 
+void inorder(DirNode* root) {
+   if (!root) return;
+ 
+   int n = root->children.size();
+ 
+   if (n > 0)
+       inorder(root->children[0]);
+ 
+   cout << root->name << " ";
+ 
+   for (int i = 1; i < n; i++)
+       inorder(root->children[i]);
+}
+ 
+void levelOrder(DirNode* root) {
+   if (!root) return;
+ 
+   queue<DirNode*> q;
+   q.push(root);
+ 
+   while (!q.empty()) {
+       DirNode* current = q.front();
+       q.pop();
+ 
+       cout << current->name << " ";
+ 
+       for (auto child : current->children)
+           q.push(child);
+   }
+}
+ 
+// Display Directory Structure
+void displayDirectory(DirNode* root, int level = 0) {
+   if (!root) return;
+ 
+   for (int i = 0; i < level; i++)
+       cout << "  ";
+ 
+   cout << "|-- " << root->name << endl;
+ 
+   for (auto child : root->children)
+       displayDirectory(child, level + 1);
+}
+ 
+// Main Function
+int main() {
+   DirNode* root = new DirNode("Root");
+   BSTNode* fileRoot = NULL;
+ 
+   int choice;
+   string name;
+ 
+   do {
+       cout << "\n===== FILE AND FOLDER MANAGEMENT =====\n";
+       cout << "1. Create Folder\n";
+       cout << "2. Create File\n";
+       cout << "3. Delete File\n";
+       cout << "4. Search File\n";
+       cout << "5. Display Directory\n";
+       cout << "6. Preorder Traversal\n";
+       cout << "7. Inorder Traversal\n";
+       cout << "8. Postorder Traversal\n";
+       cout << "9. Level Order Traversal\n";
+       cout << "10. Add File to Priority Heap\n";
+       cout << "11. Process Highest Priority File\n";
+       cout << "12. Exit\n";
+       cout << "Enter choice: ";
+       cin >> choice;
+ 
+       switch (choice) {
+       case 1:
+           cout << "Enter folder name: ";
+           cin >> name;
+           createDirectory(root, name);
+           break;
+ 
+       case 2:
+           cout << "Enter file name: ";
+           cin >> name;
+           fileRoot = insertFile(fileRoot, name);
+           break;
+ 
+       case 3:
+           cout << "Enter file name to delete: ";
+           cin >> name;
+ 
+           if (searchFile(fileRoot, name)) {
+               fileRoot = deleteFile(fileRoot, name);
+               cout << "File deleted successfully!" << endl;
+           } else {
+               cout << "File not found!" << endl;
+           }
+           break;
+ 
+       case 4:
+           cout << "Enter file name to search: ";
+           cin >> name;
+ 
+           if (searchFile(fileRoot, name))
+               cout << "File found!" << endl;
+           else
+               cout << "File not found!" << endl;
+           break;
+ 
+       case 5:
+           cout << "\nDirectory Structure:\n";
+           displayDirectory(root);
+           break;
+ 
+       case 6:
+           cout << "Preorder: ";
+           preorder(root);
+           cout << endl;
+           break;
+ 
+       case 7:
+           cout << "Inorder: ";
+           inorder(root);
+           cout << endl;
+           break;
+ 
+       case 8:
+           cout << "Postorder: ";
+           postorder(root);
+           cout << endl;
+           break;
+ 
+       case 9:
+           cout << "Level Order: ";
+           levelOrder(root);
+           cout << endl;
+           break;
+ 
+       case 10: {
+           int priority;
+           cout << "Enter file name: ";
+           cin >> name;
+           cout << "Enter priority: ";
+           cin >> priority;
+ 
+           fileHeap.push({priority, name});
+           cout << "File added to priority heap!" << endl;
+           break;
+       }
+ 
+       case 11:
+           if (!fileHeap.empty()) {
+               cout << "Processing file: "
+                    << fileHeap.top().second
+                    << " (Priority: "
+                    << fileHeap.top().first << ")" << endl;
+               fileHeap.pop();
+           } else {
+               cout << "Priority heap is empty!" << endl;
+           }
+           break;
+ 
+       case 12:
+           cout << "Exiting program..." << endl;
+           break;
+ 
+       default:
+           cout << "Invalid choice!" << endl;
+       }
+ 
+   } while (choice != 12);
+ 
+   return 0;
+}
+OUTPUT:
+===== FILE AND FOLDER MANAGEMENT =====
+1. Create Folder
+2. Create File
+3. Delete File
+4. Search File
+5. Display Directory
+6. Preorder Traversal
+7. Inorder Traversal
+8. Postorder Traversal
+9. Level Order Traversal
+10. Add File to Priority Heap
+11. Process Highest Priority File
+12. Exit
+ 
+Enter choice: 1
+Enter folder name: Documents
+Folder created: Documents
+ 
+Enter choice: 1
+Enter folder name: Pictures
+Folder created: Pictures
+ 
+Enter choice: 2
+Enter file name: Report
+File created: Report
+ 
+Enter choice: 2
+Enter file name: Notes
+File created: Notes
+ 
+Enter choice: 2
+Enter file name: Assignment
+File created: Assignment
+ 
+Enter choice: 4
+Enter file name to search: Notes
+File found!
+ 
+Enter choice: 5
+ 
+Directory Structure:
+|-- Root
+ |-- Documents
+ |-- Pictures
+ 
+Enter choice: 6
+Preorder: Root Documents Pictures
+ 
+Enter choice: 7
+Inorder: Documents Root Pictures
+ 
+Enter choice: 8
+Postorder: Documents Pictures Root
+ 
+Enter choice: 9
+Level Order: Root Documents Pictures
+ 
+Enter choice: 10
+Enter file name: Report
+Enter priority: 5
+File added to priority heap!
+ 
+Enter choice: 10
+Enter file name: Notes
+Enter priority: 8
+File added to priority heap!
+ 
+Enter choice: 11
+Processing file: Notes (Priority: 8)
+ 
+Enter choice: 3
+Enter file name to delete: Assignment
+File deleted successfully!
+ 
+Enter choice: 12
+Exiting program...  
+
+
+
+
+NAME : ANUJA KENJALE 
+ROLL NO : 78

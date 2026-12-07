@@ -1,0 +1,558 @@
+Smart Library Book Management System
+A university library requires a system to maintain book records, organize books by Book ID or Title, search for books efficiently, and generate reports of available books. Students should implement appropriate data structures to perform insertion, deletion, searching, sorting, and categorization of books. The system should also support department-wise organization of books and display records using different traversal techniques where applicable.
+CODE :
+ 
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+ 
+#define MAX 100
+ 
+// Structure for book details
+struct Book {
+   int id;
+   char title[100];
+   char author[100];
+   char department[50];
+   int available;
+   struct Book *next;
+};
+ 
+// BST node
+struct TreeNode {
+   int id;
+   struct TreeNode *left, *right;
+};
+ 
+struct Book *head = NULL;
+struct TreeNode *root = NULL;
+ 
+// Create BST node
+struct TreeNode* createNode(int id) {
+   struct TreeNode *newNode =
+       (struct TreeNode*)malloc(sizeof(struct TreeNode));
+ 
+   newNode->id = id;
+   newNode->left = NULL;
+   newNode->right = NULL;
+ 
+   return newNode;
+}
+ 
+// Insert into BST
+struct TreeNode* insertBST(struct TreeNode *node, int id) {
+   if (node == NULL)
+       return createNode(id);
+ 
+   if (id < node->id)
+       node->left = insertBST(node->left, id);
+   else if (id > node->id)
+       node->right = insertBST(node->right, id);
+ 
+   return node;
+}
+ 
+// Search BST
+int searchBST(struct TreeNode *node, int id) {
+   if (node == NULL)
+       return 0;
+ 
+   if (node->id == id)
+       return 1;
+ 
+   if (id < node->id)
+       return searchBST(node->left, id);
+ 
+   return searchBST(node->right, id);
+}
+ 
+// Add a book
+void addBook() {
+   struct Book *newBook =
+       (struct Book*)malloc(sizeof(struct Book));
+ 
+   if (newBook == NULL) {
+       printf("Memory allocation failed!\n");
+       return;
+   }
+ 
+   printf("Enter Book ID: ");
+   scanf("%d", &newBook->id);
+ 
+   if (searchBST(root, newBook->id)) {
+       printf("Book ID already exists!\n");
+       free(newBook);
+       return;
+   }
+ 
+   getchar();
+ 
+   printf("Enter Book Title: ");
+   fgets(newBook->title, sizeof(newBook->title), stdin);
+   newBook->title[strcspn(newBook->title, "\n")] = '\0';
+ 
+   printf("Enter Author Name: ");
+   fgets(newBook->author, sizeof(newBook->author), stdin);
+   newBook->author[strcspn(newBook->author, "\n")] = '\0';
+ 
+   printf("Enter Department: ");
+   fgets(newBook->department, sizeof(newBook->department), stdin);
+   newBook->department[strcspn(newBook->department, "\n")] = '\0';
+ 
+   newBook->available = 1;
+   newBook->next = head;
+   head = newBook;
+ 
+   root = insertBST(root, newBook->id);
+ 
+   printf("\nBook added successfully!\n");
+}
+ 
+// Display all books
+void displayBooks() {
+   struct Book *temp = head;
+ 
+   if (temp == NULL) {
+       printf("No books available!\n");
+       return;
+   }
+ 
+   printf("\nID\tTitle\t\tAuthor\t\tDepartment\tStatus\n");
+ 
+   while (temp != NULL) {
+       printf("%d\t%s\t\t%s\t\t%s\t\t%s\n",
+              temp->id,
+              temp->title,
+              temp->author,
+              temp->department,
+              temp->available ? "Available" : "Issued");
+ 
+       temp = temp->next;
+   }
+}
+ 
+// Search book by ID
+void searchBook() {
+   int id;
+   struct Book *temp = head;
+ 
+   printf("Enter Book ID to search: ");
+   scanf("%d", &id);
+ 
+   if (searchBST(root, id)) {
+       while (temp != NULL) {
+           if (temp->id == id) {
+               printf("\nBook Found!\n");
+               printf("ID: %d\n", temp->id);
+               printf("Title: %s\n", temp->title);
+               printf("Author: %s\n", temp->author);
+               printf("Department: %s\n", temp->department);
+               printf("Status: %s\n",
+                      temp->available ? "Available" : "Issued");
+               return;
+           }
+           temp = temp->next;
+       }
+   }
+ 
+   printf("Book not found!\n");
+}
+ 
+// Delete book from BST
+struct TreeNode* deleteBST(struct TreeNode *node, int id) {
+   if (node == NULL)
+       return NULL;
+ 
+   if (id < node->id)
+       node->left = deleteBST(node->left, id);
+   else if (id > node->id)
+       node->right = deleteBST(node->right, id);
+   else {
+       if (node->left == NULL) {
+           struct TreeNode *temp = node->right;
+           free(node);
+           return temp;
+       }
+       else if (node->right == NULL) {
+           struct TreeNode *temp = node->left;
+           free(node);
+           return temp;
+       }
+ 
+       struct TreeNode *temp = node->right;
+ 
+       while (temp->left != NULL)
+           temp = temp->left;
+ 
+       node->id = temp->id;
+       node->right = deleteBST(node->right, temp->id);
+   }
+ 
+   return node;
+}
+ 
+// Delete a book
+void deleteBook() {
+   int id;
+   struct Book *temp = head, *prev = NULL;
+ 
+   printf("Enter Book ID to delete: ");
+   scanf("%d", &id);
+ 
+   while (temp != NULL && temp->id != id) {
+       prev = temp;
+       temp = temp->next;
+   }
+ 
+   if (temp == NULL) {
+       printf("Book not found!\n");
+       return;
+   }
+ 
+   if (prev == NULL)
+       head = temp->next;
+   else
+       prev->next = temp->next;
+ 
+   free(temp);
+   root = deleteBST(root, id);
+ 
+   printf("Book deleted successfully!\n");
+}
+ 
+// Sort books by ID using bubble sort
+void sortBooks() {
+   struct Book *i, *j;
+   int id, available;
+   char title[100], author[100], department[50];
+ 
+   for (i = head; i != NULL; i = i->next) {
+       for (j = i->next; j != NULL; j = j->next) {
+           if (i->id > j->id) {
+               id = i->id;
+               i->id = j->id;
+               j->id = id;
+ 
+               strcpy(title, i->title);
+               strcpy(i->title, j->title);
+               strcpy(j->title, title);
+ 
+               strcpy(author, i->author);
+               strcpy(i->author, j->author);
+               strcpy(j->author, author);
+ 
+               strcpy(department, i->department);
+               strcpy(i->department, j->department);
+               strcpy(j->department, department);
+ 
+               available = i->available;
+               i->available = j->available;
+               j->available = available;
+           }
+       }
+   }
+ 
+   printf("Books sorted by Book ID!\n");
+}
+ 
+// Search book by title
+void searchTitle() {
+   char title[100];
+   struct Book *temp = head;
+   int found = 0;
+ 
+   getchar();
+   printf("Enter Book Title: ");
+   fgets(title, sizeof(title), stdin);
+   title[strcspn(title, "\n")] = '\0';
+ 
+   while (temp != NULL) {
+       if (strcmp(temp->title, title) == 0) {
+           printf("\nBook ID: %d\n", temp->id);
+           printf("Title: %s\n", temp->title);
+           printf("Author: %s\n", temp->author);
+           printf("Department: %s\n", temp->department);
+           printf("Status: %s\n",
+                  temp->available ? "Available" : "Issued");
+           found = 1;
+       }
+       temp = temp->next;
+   }
+ 
+   if (!found)
+       printf("Book not found!\n");
+}
+ 
+// Department-wise display
+void departmentBooks() {
+   char dept[50];
+   struct Book *temp = head;
+   int found = 0;
+ 
+   getchar();
+   printf("Enter Department: ");
+   fgets(dept, sizeof(dept), stdin);
+   dept[strcspn(dept, "\n")] = '\0';
+ 
+   printf("\nBooks in %s Department:\n", dept);
+ 
+   while (temp != NULL) {
+       if (strcmp(temp->department, dept) == 0) {
+           printf("%d - %s (%s)\n",
+                  temp->id, temp->title,
+                  temp->available ? "Available" : "Issued");
+           found = 1;
+       }
+       temp = temp->next;
+   }
+ 
+   if (!found)
+       printf("No books found in this department!\n");
+}
+ 
+// Available books report
+void availableReport() {
+   struct Book *temp = head;
+ 
+   printf("\nAvailable Books Report:\n");
+ 
+   while (temp != NULL) {
+       if (temp->available)
+           printf("%d - %s\n", temp->id, temp->title);
+ 
+       temp = temp->next;
+   }
+}
+ 
+// BST traversals
+void inorder(struct TreeNode *node) {
+   if (node != NULL) {
+       inorder(node->left);
+       printf("%d ", node->id);
+       inorder(node->right);
+   }
+}
+ 
+void preorder(struct TreeNode *node) {
+   if (node != NULL) {
+       printf("%d ", node->id);
+       preorder(node->left);
+       preorder(node->right);
+   }
+}
+ 
+void postorder(struct TreeNode *node) {
+   if (node != NULL) {
+       postorder(node->left);
+       postorder(node->right);
+       printf("%d ", node->id);
+   }
+}
+ 
+// Issue or return a book
+void updateStatus() {
+   int id, choice;
+   struct Book *temp = head;
+ 
+   printf("Enter Book ID: ");
+   scanf("%d", &id);
+ 
+   while (temp != NULL && temp->id != id)
+       temp = temp->next;
+ 
+   if (temp == NULL) {
+       printf("Book not found!\n");
+       return;
+   }
+ 
+   printf("1. Issue Book\n2. Return Book\n");
+   scanf("%d", &choice);
+ 
+   if (choice == 1) {
+       if (temp->available) {
+           temp->available = 0;
+           printf("Book issued successfully!\n");
+       } else {
+           printf("Book is already issued!\n");
+       }
+   }
+   else if (choice == 2) {
+       if (!temp->available) {
+           temp->available = 1;
+           printf("Book returned successfully!\n");
+       } else {
+           printf("Book is already available!\n");
+       }
+   }
+   else {
+       printf("Invalid choice!\n");
+   }
+}
+ 
+// Main function
+int main() {
+   int choice;
+ 
+   do {
+       printf("\n===== SMART LIBRARY MANAGEMENT SYSTEM =====\n");
+       printf("1. Add Book\n");
+       printf("2. Delete Book\n");
+       printf("3. Search by Book ID\n");
+       printf("4. Search by Title\n");
+       printf("5. Sort Books by ID\n");
+       printf("6. Display All Books\n");
+       printf("7. Department-wise Books\n");
+       printf("8. Available Books Report\n");
+       printf("9. BST Traversals\n");
+       printf("10. Issue / Return Book\n");
+       printf("11. Exit\n");
+ 
+       printf("\nEnter your choice: ");
+       scanf("%d", &choice);
+ 
+       switch (choice) {
+           case 1: addBook(); break;
+           case 2: deleteBook(); break;
+           case 3: searchBook(); break;
+           case 4: searchTitle(); break;
+           case 5: sortBooks(); break;
+           case 6: displayBooks(); break;
+           case 7: departmentBooks(); break;
+           case 8: availableReport(); break;
+ 
+           case 9:
+               printf("\nInorder: ");
+               inorder(root);
+               printf("\nPreorder: ");
+               preorder(root);
+               printf("\nPostorder: ");
+               postorder(root);
+               printf("\n");
+               break;
+ 
+           case 10: updateStatus(); break;
+           case 11: printf("Exiting system...\n"); break;
+           default: printf("Invalid choice!\n");
+       }
+ 
+   } while (choice != 11);
+ 
+   return 0;
+}
+OUTPUT:
+===== SMART LIBRARY MANAGEMENT SYSTEM =====
+ 
+1. Add Book
+2. Delete Book
+3. Search by Book ID
+4. Search by Title
+5. Sort Books by ID
+6. Display All Books
+7. Department-wise Books
+8. Available Books Report
+9. BST Traversals
+10. Issue / Return Book
+11. Exit
+ 
+Enter your choice: 1
+ 
+Enter Book ID: 101
+Enter Book Title: Python Programming
+Enter Author Name: Guido van Rossum
+Enter Department: AIML
+ 
+Book added successfully!
+ 
+Enter your choice: 1
+ 
+Enter Book ID: 102
+Enter Book Title: Data Structures
+Enter Author Name: Seymour Lipschutz
+Enter Department: CSE
+ 
+Book added successfully!
+ 
+Enter your choice: 1
+ 
+Enter Book ID: 103
+Enter Book Title: Quantum Physics
+Enter Author Name: H C Verma
+Enter Department: Physics
+ 
+Book added successfully!
+ 
+Enter your choice: 6
+ 
+ID      Title               Author              Department   Status
+103     Quantum Physics     H C Verma           Physics      Available
+102     Data Structures     Seymour Lipschutz   CSE          Available
+101     Python Programming  Guido van Rossum    AIML         Available
+ 
+Enter your choice: 3
+ 
+Enter Book ID to search: 102
+ 
+Book Found!
+ID: 102
+Title: Data Structures
+Author: Seymour Lipschutz
+Department: CSE
+Status: Available
+ 
+Enter your choice: 5
+ 
+Books sorted by Book ID!
+ 
+Enter your choice: 7
+ 
+Enter Department: AIML
+ 
+Books in AIML Department:
+101 - Python Programming (Available)
+ 
+Enter your choice: 8
+ 
+Available Books Report:
+101 - Python Programming
+102 - Data Structures
+103 - Quantum Physics
+ 
+Enter your choice: 9
+ 
+Inorder: 101 102 103
+Preorder: 101 102 103
+Postorder: 103 102 101
+ 
+Enter your choice: 10
+ 
+Enter Book ID: 102
+1. Issue Book
+2. Return Book
+1
+ 
+Book issued successfully!
+ 
+Enter your choice: 2
+ 
+Enter Book ID to delete: 103
+ 
+Book deleted successfully!
+ 
+Enter your choice: 6
+ 
+ID      Title               Author              Department   Status
+101     Python Programming  Guido van Rossum    AIML         Available
+102     Data Structures     Seymour Lipschutz   CSE          Issued
+ 
+Enter your choice: 11
+ 
+Exiting system...
+ 
+===== PROGRAM TERMINATED SUCCESSFULLY ===== 
+
+
+
+
+
+NAME : ANUJA KENJALE 
+ROLL NO:78

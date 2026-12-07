@@ -1,0 +1,310 @@
+Smart Customer Service & Call Management System
+A customer support center requires a system to efficiently manage customer service requests. Incoming customer calls should be processed in the order they are received using a Queue, while urgent customer requests should be handled using a Priority Queue. The system should maintain a history of recently resolved requests using a Stack, allowing support staff to review the latest interactions. Additionally, an automated Interactive Voice Response (IVR) system should guide customers through multiple support options using recursion. Students should implement appropriate Stack and Queue operations to simulate real-world customer service management.
+CODE:
+ 
+#include <iostream>
+#include <queue>
+#include <stack>
+#include <string>
+using namespace std;
+ 
+// Structure for customer requests
+struct Customer {
+   int id;
+   string name;
+   string issue;
+   int priority;
+};
+ 
+// Queue for normal calls
+queue<Customer> normalCalls;
+ 
+// Priority Queue for urgent calls
+struct Compare {
+   bool operator()(Customer a, Customer b) {
+       return a.priority < b.priority;
+   }
+};
+ 
+priority_queue<Customer, vector<Customer>, Compare> urgentCalls;
+ 
+// Stack for resolved calls
+stack<Customer> history;
+ 
+// Add normal customer call
+void addNormalCall() {
+   Customer c;
+ 
+   cout << "Enter Customer ID: ";
+   cin >> c.id;
+ 
+   cout << "Enter Customer Name: ";
+   cin >> c.name;
+ 
+   cout << "Enter Issue: ";
+   cin >> c.issue;
+ 
+   normalCalls.push(c);
+ 
+   cout << "Normal call added successfully!\n";
+}
+ 
+// Add urgent customer request
+void addUrgentCall() {
+   Customer c;
+ 
+   cout << "Enter Customer ID: ";
+   cin >> c.id;
+ 
+   cout << "Enter Customer Name: ";
+   cin >> c.name;
+ 
+   cout << "Enter Issue: ";
+   cin >> c.issue;
+ 
+   cout << "Enter Priority (1-5): ";
+   cin >> c.priority;
+ 
+   urgentCalls.push(c);
+ 
+   cout << "Urgent request added successfully!\n";
+}
+ 
+// Process normal call
+void processNormalCall() {
+   if (normalCalls.empty()) {
+       cout << "No normal calls waiting!\n";
+       return;
+   }
+ 
+   Customer c = normalCalls.front();
+   normalCalls.pop();
+ 
+   cout << "Processing Customer: " << c.name << endl;
+ 
+   history.push(c);
+ 
+   cout << "Call resolved successfully!\n";
+}
+ 
+// Process urgent call
+void processUrgentCall() {
+   if (urgentCalls.empty()) {
+       cout << "No urgent requests waiting!\n";
+       return;
+   }
+ 
+   Customer c = urgentCalls.top();
+   urgentCalls.pop();
+ 
+   cout << "Processing Urgent Customer: " << c.name << endl;
+ 
+   history.push(c);
+ 
+   cout << "Urgent request resolved successfully!\n";
+}
+ 
+// Display normal calls
+void displayNormalCalls() {
+   if (normalCalls.empty()) {
+       cout << "No pending normal calls.\n";
+       return;
+   }
+ 
+   queue<Customer> temp = normalCalls;
+ 
+   cout << "\nNormal Calls:\n";
+ 
+   while (!temp.empty()) {
+       cout << "ID: " << temp.front().id
+            << " Name: " << temp.front().name << endl;
+       temp.pop();
+   }
+}
+ 
+// Display urgent calls
+void displayUrgentCalls() {
+   if (urgentCalls.empty()) {
+       cout << "No pending urgent calls.\n";
+       return;
+   }
+ 
+   priority_queue<Customer, vector<Customer>, Compare> temp = urgentCalls;
+ 
+   cout << "\nUrgent Calls:\n";
+ 
+   while (!temp.empty()) {
+       cout << "ID: " << temp.top().id
+            << " Name: " << temp.top().name
+            << " Priority: " << temp.top().priority << endl;
+       temp.pop();
+   }
+}
+ 
+// Display resolved call history
+void displayHistory() {
+   if (history.empty()) {
+       cout << "No resolved calls in history.\n";
+       return;
+   }
+ 
+   stack<Customer> temp = history;
+ 
+   cout << "\nRecently Resolved Calls:\n";
+ 
+   while (!temp.empty()) {
+       cout << "ID: " << temp.top().id
+            << " Name: " << temp.top().name << endl;
+       temp.pop();
+   }
+}
+ 
+// Recursive IVR system
+void IVR() {
+   int choice;
+ 
+   cout << "\n===== CUSTOMER IVR MENU =====\n";
+   cout << "1. Technical Support\n";
+   cout << "2. Billing Enquiry\n";
+   cout << "3. Product Information\n";
+   cout << "4. Talk to Customer Care\n";
+   cout << "5. Exit IVR\n";
+ 
+   cout << "Enter your choice: ";
+   cin >> choice;
+ 
+   switch (choice) {
+       case 1:
+           cout << "Connecting to Technical Support...\n";
+           break;
+ 
+       case 2:
+           cout << "Connecting to Billing Department...\n";
+           break;
+ 
+       case 3:
+           cout << "Providing Product Information...\n";
+           break;
+ 
+       case 4:
+           cout << "Connecting to Customer Care...\n";
+           break;
+ 
+       case 5:
+           cout << "Thank you for calling!\n";
+           return;
+ 
+       default:
+           cout << "Invalid choice! Try again.\n";
+   }
+ 
+   // Recursive function call
+   if (choice != 5) {
+       IVR();
+   }
+}
+ 
+// Main function
+int main() {
+   int choice;
+ 
+   do {
+       cout << "\n===== SMART CUSTOMER SERVICE SYSTEM =====\n";
+       cout << "1. Add Normal Customer Call\n";
+       cout << "2. Add Urgent Customer Request\n";
+       cout << "3. Process Normal Call\n";
+       cout << "4. Process Urgent Call\n";
+       cout << "5. Display Normal Calls\n";
+       cout << "6. Display Urgent Calls\n";
+       cout << "7. View Resolved Call History\n";
+       cout << "8. Start IVR System\n";
+       cout << "9. Exit\n";
+ 
+       cout << "Enter your choice: ";
+       cin >> choice;
+ 
+       switch (choice) {
+           case 1:
+               addNormalCall();
+               break;
+ 
+           case 2:
+               addUrgentCall();
+               break;
+ 
+           case 3:
+               processNormalCall();
+               break;
+ 
+           case 4:
+               processUrgentCall();
+               break;
+ 
+           case 5:
+               displayNormalCalls();
+               break;
+ 
+           case 6:
+               displayUrgentCalls();
+               break;
+ 
+           case 7:
+               displayHistory();
+               break;
+ 
+           case 8:
+               IVR();
+               break;
+ 
+           case 9:
+               cout << "Exiting Customer Service System...\n";
+               break;
+ 
+           default:
+               cout << "Invalid choice! Try again.\n";
+       }
+ 
+   } while (choice != 9);
+ 
+   return 0;
+}
+OUTPUT:
+===== SMART CUSTOMER SERVICE SYSTEM =====
+ 
+1. Add Normal Customer Call
+2. Add Urgent Customer Request
+3. Process Normal Call
+4. Process Urgent Call
+5. Display Normal Calls
+6. Display Urgent Calls
+7. View Resolved Call History
+8. Start IVR System
+9. Exit
+ 
+Enter your choice: 1
+ 
+Enter Customer ID: 101
+Enter Customer Name: Rahul
+Enter Issue: Internet
+ 
+Normal call added successfully!
+ 
+Enter your choice: 2
+ 
+Enter Customer ID: 102
+Enter Customer Name: Aman
+Enter Issue: Payment
+ 
+Enter Priority (1-5): 5
+ 
+Urgent request added successfully!
+ 
+Enter your choice: 4
+ 
+Processing Urgent Customer: Aman
+Urgent request resolved successfully!
+
+
+
+NAME : ANUJA KENJALE 
+ROLL NO : 78

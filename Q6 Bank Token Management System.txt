@@ -1,0 +1,224 @@
+Bank Token Management System
+A bank wants to automate customer service by issuing tokens to customers as they arrive. Customers should be served in First-In-First-Out (FIFO) order using a Queue, while senior citizens and differently-abled customers should receive priority service. The system should maintain a history of recently served customers using a Stack
+CODE:
+ 
+#include <iostream>
+#include <queue>
+#include <stack>
+#include <string>
+using namespace std;
+ 
+struct Customer {
+   int token;
+   string name;
+};
+ 
+// Normal customer queue
+queue<Customer> normalQueue;
+ 
+// Priority queue for senior citizens and differently-abled customers
+queue<Customer> priorityQueue;
+ 
+// Stack for served customer history
+stack<Customer> servedHistory;
+ 
+// Issue normal token
+void issueNormalToken() {
+   Customer c;
+ 
+   cout << "Enter Token Number: ";
+   cin >> c.token;
+ 
+   cout << "Enter Customer Name: ";
+   cin >> c.name;
+ 
+   normalQueue.push(c);
+ 
+   cout << "Normal token issued successfully!\n";
+}
+ 
+// Issue priority token
+void issuePriorityToken() {
+   Customer c;
+ 
+   cout << "Enter Token Number: ";
+   cin >> c.token;
+ 
+   cout << "Enter Customer Name: ";
+   cin >> c.name;
+ 
+   priorityQueue.push(c);
+ 
+   cout << "Priority token issued successfully!\n";
+}
+ 
+// Serve customer
+void serveCustomer() {
+   Customer c;
+ 
+   if (!priorityQueue.empty()) {
+       c = priorityQueue.front();
+       priorityQueue.pop();
+ 
+       cout << "Priority Customer Served: ";
+   }
+   else if (!normalQueue.empty()) {
+       c = normalQueue.front();
+       normalQueue.pop();
+ 
+       cout << "Normal Customer Served: ";
+   }
+   else {
+       cout << "No customers waiting!\n";
+       return;
+   }
+ 
+   cout << "Token: " << c.token
+        << " Name: " << c.name << endl;
+ 
+   servedHistory.push(c);
+}
+ 
+// Display waiting customers
+void displayQueue() {
+   cout << "\nPriority Queue:\n";
+ 
+   if (priorityQueue.empty()) {
+       cout << "No priority customers.\n";
+   } else {
+       queue<Customer> temp = priorityQueue;
+ 
+       while (!temp.empty()) {
+           cout << temp.front().token << " "
+                << temp.front().name << endl;
+           temp.pop();
+       }
+   }
+ 
+   cout << "\nNormal Queue:\n";
+ 
+   if (normalQueue.empty()) {
+       cout << "No normal customers.\n";
+   } else {
+       queue<Customer> temp = normalQueue;
+ 
+       while (!temp.empty()) {
+           cout << temp.front().token << " "
+                << temp.front().name << endl;
+           temp.pop();
+       }
+   }
+}
+ 
+// Display served customer history
+void displayHistory() {
+   if (servedHistory.empty()) {
+       cout << "No served customers in history!\n";
+       return;
+   }
+ 
+   stack<Customer> temp = servedHistory;
+ 
+   cout << "\nRecently Served Customers:\n";
+ 
+   while (!temp.empty()) {
+       cout << "Token: " << temp.top().token
+            << " Name: " << temp.top().name << endl;
+ 
+       temp.pop();
+   }
+}
+ 
+// Main function
+int main() {
+   int choice;
+ 
+   do {
+       cout << "\n===== BANK TOKEN MANAGEMENT SYSTEM =====\n";
+       cout << "1. Issue Normal Token\n";
+       cout << "2. Issue Priority Token\n";
+       cout << "3. Serve Customer\n";
+       cout << "4. Display Waiting Customers\n";
+       cout << "5. Display Served History\n";
+       cout << "6. Exit\n";
+ 
+       cout << "Enter your choice: ";
+       cin >> choice;
+ 
+       switch (choice) {
+           case 1:
+               issueNormalToken();
+               break;
+ 
+           case 2:
+               issuePriorityToken();
+               break;
+ 
+           case 3:
+               serveCustomer();
+               break;
+ 
+           case 4:
+               displayQueue();
+               break;
+ 
+           case 5:
+               displayHistory();
+               break;
+ 
+           case 6:
+               cout << "Exiting Bank Token System...\n";
+               break;
+ 
+           default:
+               cout << "Invalid choice!\n";
+       }
+ 
+   } while (choice != 6);
+ 
+   return 0;
+}
+OUTPUT:
+===== BANK TOKEN MANAGEMENT SYSTEM =====
+ 
+1. Issue Normal Token
+2. Issue Priority Token
+3. Serve Customer
+4. Display Waiting Customers
+5. Display Served History
+6. Exit
+ 
+Enter your choice: 1
+Enter Token Number: 101
+Enter Customer Name: Rahul
+Normal token issued successfully!
+ 
+Enter your choice: 1
+Enter Token Number: 102
+Enter Customer Name: Aman
+Normal token issued successfully!
+ 
+Enter your choice: 2
+Enter Token Number: 103
+Enter Customer Name: Priya
+Priority token issued successfully!
+ 
+Enter your choice: 3
+Priority Customer Served: Token: 103 Name: Priya
+ 
+Enter your choice: 3
+Normal Customer Served: Token: 101 Name: Rahul
+ 
+Enter your choice: 5
+ 
+Recently Served Customers:
+Token: 101 Name: Rahul
+Token: 103 Name: Priya
+ 
+Enter your choice: 6
+Exiting Bank Token System...
+
+
+
+NAME : ANUJA KENJALE 
+ROLL NO : 78

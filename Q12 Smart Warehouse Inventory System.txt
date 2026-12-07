@@ -1,0 +1,383 @@
+Smart Warehouse Inventory System
+A warehouse needs a system to organize inventory records efficiently. Product records should be maintained using a Binary Search Tree (BST) based on Product ID. Inventory reports should be generated using Preorder, Inorder, Postorder, and Level-order traversals, while urgent restocking requests should be managed using a Binary Heap.
+CODE:
+#include <iostream>
+#include <queue>
+#include <string>
+using namespace std;
+ 
+// BST Node
+struct Product {
+   int id;
+   string name;
+   int quantity;
+   float price;
+   Product *left, *right;
+ 
+   Product(int i, string n, int q, float p) {
+       id = i;
+       name = n;
+       quantity = q;
+       price = p;
+       left = right = NULL;
+   }
+};
+ 
+// Binary Heap for Urgent Restocking
+priority_queue<pair<int, string>> restockHeap;
+ 
+// Add Product
+Product* addProduct(Product* root, int id, string name,
+                   int quantity, float price) {
+   if (root == NULL) {
+       cout << "Product added successfully!" << endl;
+       return new Product(id, name, quantity, price);
+   }
+ 
+   if (id < root->id)
+       root->left = addProduct(root->left, id, name, quantity, price);
+   else if (id > root->id)
+       root->right = addProduct(root->right, id, name, quantity, price);
+   else
+       cout << "Product ID already exists!" << endl;
+ 
+   return root;
+}
+ 
+// Search Product
+Product* searchProduct(Product* root, int id) {
+   if (root == NULL || root->id == id)
+       return root;
+ 
+   if (id < root->id)
+       return searchProduct(root->left, id);
+ 
+   return searchProduct(root->right, id);
+}
+ 
+// Update Product
+void updateProduct(Product* root, int id) {
+   Product* temp = searchProduct(root, id);
+ 
+   if (temp == NULL) {
+       cout << "Product not found!" << endl;
+       return;
+   }
+ 
+   cout << "Enter new product name: ";
+   cin >> temp->name;
+ 
+   cout << "Enter new quantity: ";
+   cin >> temp->quantity;
+ 
+   cout << "Enter new price: ";
+   cin >> temp->price;
+ 
+   cout << "Product updated successfully!" << endl;
+}
+ 
+// Find Minimum Node
+Product* findMin(Product* root) {
+   while (root && root->left != NULL)
+       root = root->left;
+ 
+   return root;
+}
+ 
+// Delete Product
+Product* deleteProduct(Product* root, int id) {
+   if (root == NULL)
+       return NULL;
+ 
+   if (id < root->id)
+       root->left = deleteProduct(root->left, id);
+ 
+   else if (id > root->id)
+       root->right = deleteProduct(root->right, id);
+ 
+   else {
+       if (root->left == NULL) {
+           Product* temp = root->right;
+           delete root;
+           return temp;
+       }
+ 
+       if (root->right == NULL) {
+           Product* temp = root->left;
+           delete root;
+           return temp;
+       }
+ 
+       Product* temp = findMin(root->right);
+ 
+       root->id = temp->id;
+       root->name = temp->name;
+       root->quantity = temp->quantity;
+       root->price = temp->price;
+ 
+       root->right = deleteProduct(root->right, temp->id);
+   }
+ 
+   return root;
+}
+ 
+// Display Product
+void displayProduct(Product* root) {
+   cout << "ID: " << root->id
+        << " | Name: " << root->name
+        << " | Quantity: " << root->quantity
+        << " | Price: " << root->price << endl;
+}
+ 
+// Preorder Traversal
+void preorder(Product* root) {
+   if (root == NULL) return;
+ 
+   displayProduct(root);
+   preorder(root->left);
+   preorder(root->right);
+}
+ 
+// Inorder Traversal
+void inorder(Product* root) {
+   if (root == NULL) return;
+ 
+   inorder(root->left);
+   displayProduct(root);
+   inorder(root->right);
+}
+ 
+// Postorder Traversal
+void postorder(Product* root) {
+   if (root == NULL) return;
+ 
+   postorder(root->left);
+   postorder(root->right);
+   displayProduct(root);
+}
+ 
+// Level Order Traversal
+void levelOrder(Product* root) {
+   if (root == NULL) return;
+ 
+   queue<Product*> q;
+   q.push(root);
+ 
+   while (!q.empty()) {
+       Product* temp = q.front();
+       q.pop();
+ 
+       displayProduct(temp);
+ 
+       if (temp->left != NULL)
+           q.push(temp->left);
+ 
+       if (temp->right != NULL)
+           q.push(temp->right);
+   }
+}
+ 
+// Add Restocking Request to Heap
+void addRestockRequest(string name, int priority) {
+   restockHeap.push({priority, name});
+   cout << "Restocking request added successfully!" << endl;
+}
+ 
+// Process Highest Priority Request
+void processRestockRequest() {
+   if (restockHeap.empty()) {
+       cout << "No pending restocking requests!" << endl;
+       return;
+   }
+ 
+   cout << "Processing Restocking Request: "
+        << restockHeap.top().second
+        << " | Priority: "
+        << restockHeap.top().first << endl;
+ 
+   restockHeap.pop();
+}
+ 
+// Main Function
+int main() {
+   Product* root = NULL;
+   int choice, id, quantity, priority;
+   float price;
+   string name;
+ 
+   do {
+       cout << "\n===== SMART WAREHOUSE INVENTORY =====\n";
+       cout << "1. Add Product\n";
+       cout << "2. Search Product\n";
+       cout << "3. Update Product\n";
+       cout << "4. Delete Product\n";
+       cout << "5. Preorder Report\n";
+       cout << "6. Inorder Report\n";
+       cout << "7. Postorder Report\n";
+       cout << "8. Level Order Report\n";
+       cout << "9. Add Restocking Request\n";
+       cout << "10. Process Restocking Request\n";
+       cout << "11. Exit\n";
+       cout << "Enter choice: ";
+       cin >> choice;
+ 
+       switch (choice) {
+       case 1:
+           cout << "Enter Product ID: ";
+           cin >> id;
+           cout << "Enter Product Name: ";
+           cin >> name;
+           cout << "Enter Quantity: ";
+           cin >> quantity;
+           cout << "Enter Price: ";
+           cin >> price;
+ 
+           root = addProduct(root, id, name, quantity, price);
+           break;
+ 
+       case 2: {
+           cout << "Enter Product ID to search: ";
+           cin >> id;
+ 
+           Product* temp = searchProduct(root, id);
+ 
+           if (temp != NULL)
+               displayProduct(temp);
+           else
+               cout << "Product not found!" << endl;
+           break;
+       }
+ 
+       case 3:
+           cout << "Enter Product ID to update: ";
+           cin >> id;
+           updateProduct(root, id);
+           break;
+ 
+       case 4:
+           cout << "Enter Product ID to delete: ";
+           cin >> id;
+ 
+           if (searchProduct(root, id) != NULL) {
+               root = deleteProduct(root, id);
+               cout << "Product deleted successfully!" << endl;
+           } else {
+               cout << "Product not found!" << endl;
+           }
+           break;
+ 
+       case 5:
+           cout << "\nPreorder Inventory Report:\n";
+           preorder(root);
+           break;
+ 
+       case 6:
+           cout << "\nInorder Inventory Report:\n";
+           inorder(root);
+           break;
+ 
+       case 7:
+           cout << "\nPostorder Inventory Report:\n";
+           postorder(root);
+           break;
+ 
+       case 8:
+           cout << "\nLevel Order Inventory Report:\n";
+           levelOrder(root);
+           break;
+ 
+       case 9:
+           cout << "Enter Product Name: ";
+           cin >> name;
+           cout << "Enter Restocking Priority: ";
+           cin >> priority;
+           addRestockRequest(name, priority);
+           break;
+ 
+       case 10:
+           processRestockRequest();
+           break;
+ 
+       case 11:
+           cout << "Exiting Warehouse System..." << endl;
+           break;
+ 
+       default:
+           cout << "Invalid choice!" << endl;
+       }
+ 
+   } while (choice != 11);
+ 
+   return 0;
+}
+OUTPUT:
+===== SMART WAREHOUSE INVENTORY =====
+ 
+1. Add Product
+2. Search Product
+3. Update Product
+4. Delete Product
+5. Preorder Report
+6. Inorder Report
+7. Postorder Report
+8. Level Order Report
+9. Add Restocking Request
+10. Process Restocking Request
+11. Exit
+ 
+Enter choice: 1
+Enter Product ID: 102
+Enter Product Name: Laptop
+Enter Quantity: 20
+Enter Price: 55000
+Product added successfully!
+ 
+Enter choice: 1
+Enter Product ID: 101
+Enter Product Name: Mouse
+Enter Quantity: 50
+Enter Price: 500
+Product added successfully!
+ 
+Enter choice: 1
+Enter Product ID: 103
+Enter Product Name: Keyboard
+Enter Quantity: 30
+Enter Price: 1200
+Product added successfully!
+ 
+Enter choice: 2
+Enter Product ID to search: 101
+ID: 101 | Name: Mouse | Quantity: 50 | Price: 500
+ 
+Enter choice: 6
+ 
+Inorder Inventory Report:
+ID: 101 | Name: Mouse | Quantity: 50 | Price: 500
+ID: 102 | Name: Laptop | Quantity: 20 | Price: 55000
+ID: 103 | Name: Keyboard | Quantity: 30 | Price: 1200
+ 
+Enter choice: 9
+Enter Product Name: Laptop
+Enter Restocking Priority: 5
+Restocking request added successfully!
+ 
+Enter choice: 9
+Enter Product Name: Mouse
+Enter Restocking Priority: 8
+Restocking request added successfully!
+ 
+Enter choice: 10
+Processing Restocking Request: Mouse | Priority: 8
+ 
+Enter choice: 4
+Enter Product ID to delete: 103
+Product deleted successfully!
+ 
+Enter choice: 11
+Exiting Warehouse System...
+
+
+
+NAME : ANUJA KENJALE 
+ROLL NO : 78

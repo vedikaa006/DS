@@ -1,0 +1,293 @@
+Smart Restaurant Order Management System
+A restaurant requires a system to manage customer orders efficiently. Orders should be processed in the order they are received using a Queue, while VIP orders should be handled with higher priority. The system should maintain a history of recently cancelled orders using a Stack and support menu navigation using recursion.
+
+CODE:
+ 
+#include <iostream>
+#include <queue>
+#include <stack>
+#include <string>
+using namespace std;
+ 
+struct Order {
+   int id;
+   string name;
+   string item;
+};
+ 
+// Normal order queue
+queue<Order> normalOrders;
+ 
+// VIP order priority queue
+struct Compare {
+   bool operator()(Order a, Order b) {
+       return a.id > b.id;
+   }
+};
+ 
+priority_queue<Order, vector<Order>, Compare> vipOrders;
+ 
+// Stack for cancelled orders
+stack<Order> cancelledOrders;
+ 
+// Add normal order
+void addNormalOrder() {
+   Order o;
+ 
+   cout << "Enter Order ID: ";
+   cin >> o.id;
+ 
+   cout << "Enter Customer Name: ";
+   cin >> o.name;
+ 
+   cout << "Enter Food Item: ";
+   cin >> o.item;
+ 
+   normalOrders.push(o);
+ 
+   cout << "Normal order added successfully!\n";
+}
+ 
+// Add VIP order
+void addVIPOrder() {
+   Order o;
+ 
+   cout << "Enter Order ID: ";
+   cin >> o.id;
+ 
+   cout << "Enter Customer Name: ";
+   cin >> o.name;
+ 
+   cout << "Enter Food Item: ";
+   cin >> o.item;
+ 
+   vipOrders.push(o);
+ 
+   cout << "VIP order added successfully!\n";
+}
+ 
+// Process normal order
+void processNormalOrder() {
+   if (normalOrders.empty()) {
+       cout << "No normal orders available!\n";
+       return;
+   }
+ 
+   Order o = normalOrders.front();
+   normalOrders.pop();
+ 
+   cout << "Processing Order: " << o.id
+        << " Customer: " << o.name << endl;
+}
+ 
+// Process VIP order
+void processVIPOrder() {
+   if (vipOrders.empty()) {
+       cout << "No VIP orders available!\n";
+       return;
+   }
+ 
+   Order o = vipOrders.top();
+   vipOrders.pop();
+ 
+   cout << "Processing VIP Order: " << o.id
+        << " Customer: " << o.name << endl;
+}
+ 
+// Cancel normal order
+void cancelOrder() {
+   if (normalOrders.empty()) {
+       cout << "No normal orders to cancel!\n";
+       return;
+   }
+ 
+   Order o = normalOrders.front();
+   normalOrders.pop();
+ 
+   cancelledOrders.push(o);
+ 
+   cout << "Order cancelled successfully!\n";
+}
+ 
+// Display cancelled order history
+void displayCancelledOrders() {
+   if (cancelledOrders.empty()) {
+       cout << "No cancelled orders!\n";
+       return;
+   }
+ 
+   stack<Order> temp = cancelledOrders;
+ 
+   cout << "\nCancelled Order History:\n";
+ 
+   while (!temp.empty()) {
+       cout << "Order ID: " << temp.top().id
+            << " Customer: " << temp.top().name
+            << " Item: " << temp.top().item << endl;
+       temp.pop();
+   }
+}
+ 
+// Recursive menu navigation
+void menuNavigation() {
+   int choice;
+ 
+   cout << "\n===== RESTAURANT MENU =====\n";
+   cout << "1. Pizza\n";
+   cout << "2. Burger\n";
+   cout << "3. Pasta\n";
+   cout << "4. Exit Menu\n";
+ 
+   cout << "Enter your choice: ";
+   cin >> choice;
+ 
+   switch (choice) {
+       case 1:
+           cout << "Pizza selected!\n";
+           break;
+ 
+       case 2:
+           cout << "Burger selected!\n";
+           break;
+ 
+       case 3:
+           cout << "Pasta selected!\n";
+           break;
+ 
+       case 4:
+           cout << "Exiting menu...\n";
+           return;
+ 
+       default:
+           cout << "Invalid choice!\n";
+   }
+ 
+   if (choice != 4) {
+       menuNavigation();
+   }
+}
+ 
+// Main function
+int main() {
+   int choice;
+ 
+   do {
+       cout << "\n===== RESTAURANT ORDER MANAGEMENT =====\n";
+       cout << "1. Add Normal Order\n";
+       cout << "2. Add VIP Order\n";
+       cout << "3. Process Normal Order\n";
+       cout << "4. Process VIP Order\n";
+       cout << "5. Cancel Normal Order\n";
+       cout << "6. Display Cancelled Orders\n";
+       cout << "7. Navigate Restaurant Menu\n";
+       cout << "8. Exit\n";
+ 
+       cout << "Enter your choice: ";
+       cin >> choice;
+ 
+       switch (choice) {
+           case 1:
+               addNormalOrder();
+               break;
+ 
+           case 2:
+               addVIPOrder();
+               break;
+ 
+           case 3:
+               processNormalOrder();
+               break;
+ 
+           case 4:
+               processVIPOrder();
+               break;
+ 
+           case 5:
+               cancelOrder();
+               break;
+ 
+           case 6:
+               displayCancelledOrders();
+               break;
+ 
+           case 7:
+               menuNavigation();
+               break;
+ 
+           case 8:
+               cout << "Exiting Restaurant System...\n";
+               break;
+ 
+           default:
+               cout << "Invalid choice!\n";
+       }
+ 
+   } while (choice != 8);
+ 
+   return 0;
+}
+OUTPUT:
+===== RESTAURANT ORDER MANAGEMENT =====
+1. Add Normal Order
+2. Add VIP Order
+3. Process Normal Order
+4. Process VIP Order
+5. Cancel Normal Order
+6. Display Cancelled Orders
+7. Navigate Restaurant Menu
+8. Exit
+ 
+Enter your choice: 1
+ 
+Enter Order ID: 101
+Enter Customer Name: Rahul
+Enter Food Item: Pizza
+Normal order added successfully!
+ 
+Enter your choice: 2
+ 
+Enter Order ID: 102
+Enter Customer Name: Aman
+Enter Food Item: Burger
+VIP order added successfully!
+ 
+Enter your choice: 4
+ 
+Processing VIP Order: 102 Customer: Aman
+ 
+Enter your choice: 5
+ 
+Order cancelled successfully!
+ 
+Enter your choice: 6
+ 
+Cancelled Order History:
+Order ID: 101 Customer: Rahul Item: Pizza
+ 
+Enter your choice: 7
+ 
+===== RESTAURANT MENU =====
+1. Pizza
+2. Burger
+3. Pasta
+4. Exit Menu
+ 
+Enter your choice: 1
+Pizza selected!
+ 
+===== RESTAURANT MENU =====
+1. Pizza
+2. Burger
+3. Pasta
+4. Exit Menu
+ 
+Enter your choice: 4
+Exiting menu...
+ 
+Enter your choice: 8
+Exiting Restaurant System... 
+
+
+
+NAME : ANUJA KENJALE 
+ROL NO : 78

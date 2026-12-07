@@ -1,0 +1,327 @@
+E-Commerce Product Catalog & Inventory System
+An online shopping platform requires a system to efficiently manage its product catalog and inventory. The system should allow administrators to add new products, update product details, remove discontinued products, and display all available products. Since the product catalog changes frequently, the system should use Linked Lists to support dynamic insertion and deletion of product records. Each product should be identified by a unique Product ID, enabling fast retrieval using a Hash Table. When multiple Product IDs generate the same hash value, the system should implement suitable collision resolution techniques such as Chaining or Open Addressing to ensure efficient product lookup
+CODE:
+ 
+#include <iostream>
+#include <string>
+using namespace std;
+ 
+const int SIZE = 10;
+ 
+// Product structure (Linked List)
+struct Product {
+   int id;
+   string name;
+   float price;
+   int quantity;
+   Product* next;
+};
+ 
+Product* head = NULL;
+ 
+// Hash table using Chaining
+Product* hashTable[SIZE] = {NULL};
+ 
+// Hash function
+int hashFunction(int id) {
+   return id % SIZE;
+}
+ 
+// Add new product
+void addProduct() {
+   Product* p = new Product;
+ 
+   cout << "Enter Product ID: ";
+   cin >> p->id;
+ 
+   int index = hashFunction(p->id);
+ 
+   // Check duplicate ID
+   Product* temp = hashTable[index];
+ 
+   while (temp != NULL) {
+       if (temp->id == p->id) {
+           cout << "Product ID already exists!\n";
+           delete p;
+           return;
+       }
+       temp = temp->next;
+   }
+ 
+   cout << "Enter Product Name: ";
+   cin >> p->name;
+ 
+   cout << "Enter Price: ";
+   cin >> p->price;
+ 
+   cout << "Enter Quantity: ";
+   cin >> p->quantity;
+ 
+   // Insert into linked list
+   p->next = head;
+   head = p;
+ 
+   // Insert into hash table using chaining
+   Product* h = new Product(*p);
+   h->next = hashTable[index];
+   hashTable[index] = h;
+ 
+   cout << "Product added successfully!\n";
+}
+ 
+// Search product
+void searchProduct() {
+   int id;
+ 
+   cout << "Enter Product ID to search: ";
+   cin >> id;
+ 
+   int index = hashFunction(id);
+   Product* temp = hashTable[index];
+ 
+   while (temp != NULL) {
+       if (temp->id == id) {
+           cout << "\nProduct Found!\n";
+           cout << "ID: " << temp->id << endl;
+           cout << "Name: " << temp->name << endl;
+           cout << "Price: " << temp->price << endl;
+           cout << "Quantity: " << temp->quantity << endl;
+           return;
+       }
+       temp = temp->next;
+   }
+ 
+   cout << "Product not found!\n";
+}
+ 
+// Update product
+void updateProduct() {
+   int id;
+ 
+   cout << "Enter Product ID to update: ";
+   cin >> id;
+ 
+   int index = hashFunction(id);
+   Product* temp = hashTable[index];
+ 
+   while (temp != NULL) {
+       if (temp->id == id) {
+           cout << "Enter New Name: ";
+           cin >> temp->name;
+ 
+           cout << "Enter New Price: ";
+           cin >> temp->price;
+ 
+           cout << "Enter New Quantity: ";
+           cin >> temp->quantity;
+ 
+           // Update linked list record
+           Product* p = head;
+ 
+           while (p != NULL) {
+               if (p->id == id) {
+                   p->name = temp->name;
+                   p->price = temp->price;
+                   p->quantity = temp->quantity;
+                   break;
+               }
+               p = p->next;
+           }
+ 
+           cout << "Product updated successfully!\n";
+           return;
+       }
+ 
+       temp = temp->next;
+   }
+ 
+   cout << "Product not found!\n";
+}
+ 
+// Remove product
+void removeProduct() {
+   int id;
+ 
+   cout << "Enter Product ID to remove: ";
+   cin >> id;
+ 
+   // Delete from linked list
+   Product* temp = head;
+   Product* prev = NULL;
+ 
+   while (temp != NULL && temp->id != id) {
+       prev = temp;
+       temp = temp->next;
+   }
+ 
+   if (temp == NULL) {
+       cout << "Product not found!\n";
+       return;
+   }
+ 
+   if (prev == NULL)
+       head = temp->next;
+   else
+       prev->next = temp->next;
+ 
+   delete temp;
+ 
+   // Delete from hash table
+   int index = hashFunction(id);
+   Product* h = hashTable[index];
+   Product* hprev = NULL;
+ 
+   while (h != NULL && h->id != id) {
+       hprev = h;
+       h = h->next;
+   }
+ 
+   if (h != NULL) {
+       if (hprev == NULL)
+           hashTable[index] = h->next;
+       else
+           hprev->next = h->next;
+ 
+       delete h;
+   }
+ 
+   cout << "Product removed successfully!\n";
+}
+ 
+// Display all products
+void displayProducts() {
+   if (head == NULL) {
+       cout << "No products available!\n";
+       return;
+   }
+ 
+   Product* temp = head;
+ 
+   cout << "\n===== PRODUCT CATALOG =====\n";
+ 
+   while (temp != NULL) {
+       cout << "Product ID: " << temp->id << endl;
+       cout << "Name: " << temp->name << endl;
+       cout << "Price: " << temp->price << endl;
+       cout << "Quantity: " << temp->quantity << endl;
+       cout << "----------------------\n";
+ 
+       temp = temp->next;
+   }
+}
+ 
+// Main function
+int main() {
+   int choice;
+ 
+   do {
+       cout << "\n===== E-COMMERCE PRODUCT MANAGEMENT =====\n";
+       cout << "1. Add Product\n";
+       cout << "2. Search Product\n";
+       cout << "3. Update Product\n";
+       cout << "4. Remove Product\n";
+       cout << "5. Display All Products\n";
+       cout << "6. Exit\n";
+ 
+       cout << "Enter your choice: ";
+       cin >> choice;
+ 
+       switch (choice) {
+           case 1:
+               addProduct();
+               break;
+ 
+           case 2:
+               searchProduct();
+               break;
+ 
+           case 3:
+               updateProduct();
+               break;
+ 
+           case 4:
+               removeProduct();
+               break;
+ 
+           case 5:
+               displayProducts();
+               break;
+ 
+           case 6:
+               cout << "Exiting Product Management System...\n";
+               break;
+ 
+           default:
+               cout << "Invalid choice!\n";
+       }
+ 
+   } while (choice != 6);
+ 
+   return 0;
+}
+OUTPUT:
+===== E-COMMERCE PRODUCT MANAGEMENT =====
+ 
+1. Add Product
+2. Search Product
+3. Update Product
+4. Remove Product
+5. Display All Products
+6. Exit
+ 
+Enter your choice: 1
+Enter Product ID: 101
+Enter Product Name: Laptop
+Enter Price: 55000
+Enter Quantity: 10
+Product added successfully!
+ 
+Enter your choice: 1
+Enter Product ID: 111
+Enter Product Name: Mouse
+Enter Price: 500
+Enter Quantity: 25
+Product added successfully!
+ 
+Enter your choice: 2
+Enter Product ID to search: 101
+ 
+Product Found!
+ID: 101
+Name: Laptop
+Price: 55000
+Quantity: 10
+ 
+Enter your choice: 3
+Enter Product ID to update: 101
+Enter New Name: Dell
+Enter New Price: 60000
+Enter New Quantity: 15
+Product updated successfully!
+ 
+Enter your choice: 5
+ 
+===== PRODUCT CATALOG =====
+Product ID: 111
+Name: Mouse
+Price: 500
+Quantity: 25
+----------------------
+Product ID: 101
+Name: Dell
+Price: 60000
+Quantity: 15
+----------------------
+ 
+Enter your choice: 4
+Enter Product ID to remove: 111
+Product removed successfully!
+ 
+Enter your choice: 6
+Exiting Product Management System...
+
+
+
+
+NAME : ANUJA KENJALE 
+ROLL NO : 78

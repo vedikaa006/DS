@@ -1,0 +1,421 @@
+Smart Grocery Inventory Management System
+A supermarket wants to maintain its product inventory digitally to improve daily operations. The system should allow the store manager to add, update, delete, and display product records containing details such as Product ID, Product Name, Category, Price, Quantity, and Expiry Date. The manager should be able to search for a product using its Product ID or Product Name and sort products based on Price, Quantity, or Expiry Date for better inventory management. The system should use arrays to store product records and implement appropriate searching and sorting algorithms to ensure quick and efficient access to inventory information
+CODE:
+ 
+#include <stdio.h>
+#include <string.h>
+ 
+#define MAX 100
+ 
+struct Product {
+   int id;
+   char name[50];
+   char category[30];
+   float price;
+   int quantity;
+   char expiry[15];
+};
+ 
+struct Product p[MAX];
+int n = 0;
+ 
+// Add Product
+void addProduct() {
+   if (n >= MAX) {
+       printf("Inventory is full!\n");
+       return;
+   }
+ 
+   printf("Enter Product ID: ");
+   scanf("%d", &p[n].id);
+ 
+   for (int i = 0; i < n; i++) {
+       if (p[i].id == p[n].id) {
+           printf("Product ID already exists!\n");
+           return;
+       }
+   }
+ 
+   printf("Enter Product Name: ");
+   scanf(" %49[^\n]", p[n].name);
+ 
+   printf("Enter Category: ");
+   scanf(" %29[^\n]", p[n].category);
+ 
+   printf("Enter Price: ");
+   scanf("%f", &p[n].price);
+ 
+   printf("Enter Quantity: ");
+   scanf("%d", &p[n].quantity);
+ 
+   printf("Enter Expiry Date (DD-MM-YYYY): ");
+   scanf("%14s", p[n].expiry);
+ 
+   n++;
+ 
+   printf("\nProduct added successfully!\n");
+}
+ 
+// Display Products
+void displayProducts() {
+   if (n == 0) {
+       printf("No products available!\n");
+       return;
+   }
+ 
+   printf("\nID\tName\t\tCategory\tPrice\tQuantity\tExpiry\n");
+ 
+   for (int i = 0; i < n; i++) {
+       printf("%d\t%s\t\t%s\t\t%.2f\t%d\t\t%s\n",
+              p[i].id,
+              p[i].name,
+              p[i].category,
+              p[i].price,
+              p[i].quantity,
+              p[i].expiry);
+   }
+}
+ 
+// Search by Product ID
+void searchByID() {
+   int id, found = 0;
+ 
+   printf("Enter Product ID: ");
+   scanf("%d", &id);
+ 
+   for (int i = 0; i < n; i++) {
+       if (p[i].id == id) {
+           printf("\nProduct Found!\n");
+           printf("Product ID: %d\n", p[i].id);
+           printf("Name: %s\n", p[i].name);
+           printf("Category: %s\n", p[i].category);
+           printf("Price: %.2f\n", p[i].price);
+           printf("Quantity: %d\n", p[i].quantity);
+           printf("Expiry Date: %s\n", p[i].expiry);
+ 
+           found = 1;
+           break;
+       }
+   }
+ 
+   if (!found)
+       printf("Product not found!\n");
+}
+ 
+// Search by Product Name
+void searchByName() {
+   char name[50];
+   int found = 0;
+ 
+   printf("Enter Product Name: ");
+   scanf(" %49[^\n]", name);
+ 
+   for (int i = 0; i < n; i++) {
+       if (strcmp(p[i].name, name) == 0) {
+           printf("\nProduct Found!\n");
+           printf("ID: %d\n", p[i].id);
+           printf("Name: %s\n", p[i].name);
+           printf("Category: %s\n", p[i].category);
+           printf("Price: %.2f\n", p[i].price);
+           printf("Quantity: %d\n", p[i].quantity);
+           printf("Expiry Date: %s\n", p[i].expiry);
+ 
+           found = 1;
+       }
+   }
+ 
+   if (!found)
+       printf("Product not found!\n");
+}
+ 
+// Update Product
+void updateProduct() {
+   int id, found = 0;
+ 
+   printf("Enter Product ID to update: ");
+   scanf("%d", &id);
+ 
+   for (int i = 0; i < n; i++) {
+       if (p[i].id == id) {
+           printf("Enter New Product Name: ");
+           scanf(" %49[^\n]", p[i].name);
+ 
+           printf("Enter New Category: ");
+           scanf(" %29[^\n]", p[i].category);
+ 
+           printf("Enter New Price: ");
+           scanf("%f", &p[i].price);
+ 
+           printf("Enter New Quantity: ");
+           scanf("%d", &p[i].quantity);
+ 
+           printf("Enter New Expiry Date: ");
+           scanf("%14s", p[i].expiry);
+ 
+           printf("Product updated successfully!\n");
+           found = 1;
+           break;
+       }
+   }
+ 
+   if (!found)
+       printf("Product not found!\n");
+}
+ 
+// Delete Product
+void deleteProduct() {
+   int id, found = 0;
+ 
+   printf("Enter Product ID to delete: ");
+   scanf("%d", &id);
+ 
+   for (int i = 0; i < n; i++) {
+       if (p[i].id == id) {
+           for (int j = i; j < n - 1; j++) {
+               p[j] = p[j + 1];
+           }
+ 
+           n--;
+           found = 1;
+           printf("Product deleted successfully!\n");
+           break;
+       }
+   }
+ 
+   if (!found)
+       printf("Product not found!\n");
+}
+ 
+// Sort by Price (Ascending)
+void sortByPrice() {
+   struct Product temp;
+ 
+   for (int i = 0; i < n - 1; i++) {
+       for (int j = 0; j < n - i - 1; j++) {
+           if (p[j].price > p[j + 1].price) {
+               temp = p[j];
+               p[j] = p[j + 1];
+               p[j + 1] = temp;
+           }
+       }
+   }
+ 
+   printf("Products sorted by Price!\n");
+   displayProducts();
+}
+ 
+// Sort by Quantity (Descending)
+void sortByQuantity() {
+   struct Product temp;
+ 
+   for (int i = 0; i < n - 1; i++) {
+       for (int j = 0; j < n - i - 1; j++) {
+           if (p[j].quantity < p[j + 1].quantity) {
+               temp = p[j];
+               p[j] = p[j + 1];
+               p[j + 1] = temp;
+           }
+       }
+   }
+ 
+   printf("Products sorted by Quantity!\n");
+   displayProducts();
+}
+ 
+// Sort by Expiry Date (Earliest first)
+// Date format: DD-MM-YYYY
+void sortByExpiry() {
+   struct Product temp;
+   int d1, m1, y1, d2, m2, y2;
+ 
+   for (int i = 0; i < n - 1; i++) {
+       for (int j = 0; j < n - i - 1; j++) {
+ 
+           sscanf(p[j].expiry, "%d-%d-%d", &d1, &m1, &y1);
+           sscanf(p[j + 1].expiry, "%d-%d-%d", &d2, &m2, &y2);
+ 
+           if (y1 > y2 ||
+              (y1 == y2 && m1 > m2) ||
+              (y1 == y2 && m1 == m2 && d1 > d2)) {
+ 
+               temp = p[j];
+               p[j] = p[j + 1];
+               p[j + 1] = temp;
+           }
+       }
+   }
+ 
+   printf("Products sorted by Expiry Date!\n");
+   displayProducts();
+}
+ 
+// Main Function
+int main() {
+   int choice;
+ 
+   do {
+       printf("\n===== SMART GROCERY INVENTORY SYSTEM =====\n");
+       printf("1. Add Product\n");
+       printf("2. Update Product\n");
+       printf("3. Delete Product\n");
+       printf("4. Display Products\n");
+       printf("5. Search by Product ID\n");
+       printf("6. Search by Product Name\n");
+       printf("7. Sort by Price\n");
+       printf("8. Sort by Quantity\n");
+       printf("9. Sort by Expiry Date\n");
+       printf("10. Exit\n");
+ 
+       printf("\nEnter your choice: ");
+       scanf("%d", &choice);
+ 
+       switch (choice) {
+           case 1:
+               addProduct();
+               break;
+ 
+           case 2:
+               updateProduct();
+               break;
+ 
+           case 3:
+               deleteProduct();
+               break;
+ 
+           case 4:
+               displayProducts();
+               break;
+ 
+           case 5:
+               searchByID();
+               break;
+ 
+           case 6:
+               searchByName();
+               break;
+ 
+           case 7:
+               sortByPrice();
+               break;
+ 
+           case 8:
+               sortByQuantity();
+               break;
+ 
+           case 9:
+               sortByExpiry();
+               break;
+ 
+           case 10:
+               printf("Exiting Inventory System...\n");
+               break;
+ 
+           default:
+               printf("Invalid choice!\n");
+       }
+ 
+   } while (choice != 10);
+ 
+   return 0;
+}
+OUTPUT:
+===== SMART GROCERY INVENTORY SYSTEM =====
+ 
+1. Add Product
+2. Update Product
+3. Delete Product
+4. Display Products
+5. Search by Product ID
+6. Search by Product Name
+7. Sort by Price
+8. Sort by Quantity
+9. Sort by Expiry Date
+10. Exit
+ 
+Enter your choice: 1
+ 
+Enter Product ID: 101
+Enter Product Name: Milk
+Enter Category: Dairy
+Enter Price: 60
+Enter Quantity: 50
+Enter Expiry Date (DD-MM-YYYY): 15-12-2026
+ 
+Product added successfully!
+ 
+Enter your choice: 1
+ 
+Enter Product ID: 102
+Enter Product Name: Bread
+Enter Category: Bakery
+Enter Price: 40
+Enter Quantity: 30
+Enter Expiry Date (DD-MM-YYYY): 10-12-2026
+ 
+Product added successfully!
+ 
+Enter your choice: 1
+ 
+Enter Product ID: 103
+Enter Product Name: Rice
+Enter Category: Grains
+Enter Price: 120
+Enter Quantity: 80
+Enter Expiry Date (DD-MM-YYYY): 20-06-2027
+ 
+Product added successfully!
+ 
+Enter your choice: 4
+ 
+ID    Name    Category    Price    Quantity    Expiry
+101   Milk    Dairy       60.00    50          15-12-2026
+102   Bread   Bakery      40.00    30          10-12-2026
+103   Rice    Grains      120.00   80          20-06-2027
+ 
+Enter your choice: 5
+ 
+Enter Product ID: 101
+ 
+Product Found!
+Product ID: 101
+Name: Milk
+Category: Dairy
+Price: 60.00
+Quantity: 50
+Expiry Date: 15-12-2026
+ 
+Enter your choice: 7
+ 
+Products sorted by Price!
+ 
+ID    Name    Category    Price    Quantity    Expiry
+102   Bread   Bakery      40.00    30          10-12-2026
+101   Milk    Dairy       60.00    50          15-12-2026
+103   Rice    Grains      120.00   80          20-06-2027
+ 
+Enter your choice: 8
+ 
+Products sorted by Quantity!
+ 
+ID    Name    Category    Price    Quantity    Expiry
+103   Rice    Grains      120.00   80          20-06-2027
+101   Milk    Dairy       60.00    50          15-12-2026
+102   Bread   Bakery      40.00    30          10-12-2026
+ 
+Enter your choice: 9
+ 
+Products sorted by Expiry Date!
+ 
+ID    Name    Category    Price    Quantity    Expiry
+102   Bread   Bakery      40.00    30          10-12-2026
+101   Milk    Dairy       60.00    50          15-12-2026
+103   Rice    Grains      120.00   80          20-06-2027
+ 
+Enter your choice: 10
+ 
+Exiting Inventory System...
+
+
+
+NAME : ANUJA KENJALE
+ROLL NO : 78

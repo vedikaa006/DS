@@ -1,0 +1,449 @@
+University Student Registration & Course Enrollment System
+A university requires a system to efficiently manage student registrations and course enrollments. The system should allow administrators to register new students, update student information, enroll students in courses, withdraw students from courses, and remove student records when required. Since student registrations and enrollments change frequently, the records should be maintained using Linked Lists to support dynamic insertion and deletion. Each student should be assigned a unique Roll Number, enabling quick retrieval of student information using a Hash Table. If multiple Roll Numbers generate the same hash value, the system should implement suitable collision resolution techniques, such as Chaining or Open Addressing, to ensure efficient data retrieval.
+ 
+CODE:
+ 
+#include <iostream>
+#include <string>
+using namespace std;
+ 
+const int SIZE = 10;
+ 
+// Course structure
+struct Course {
+   string courseName;
+   Course* next;
+};
+ 
+// Student structure (Linked List)
+struct Student {
+   int rollNo;
+   string name;
+   int age;
+   Course* courses;
+   Student* next;
+};
+ 
+Student* head = NULL;
+ 
+// Hash table using Chaining
+Student* hashTable[SIZE] = {NULL};
+ 
+// Hash function
+int hashFunction(int rollNo) {
+   return rollNo % SIZE;
+}
+ 
+// Register new student
+void registerStudent() {
+   Student* s = new Student;
+ 
+   cout << "Enter Roll Number: ";
+   cin >> s->rollNo;
+ 
+   int index = hashFunction(s->rollNo);
+ 
+   // Check duplicate roll number
+   Student* temp = hashTable[index];
+ 
+   while (temp != NULL) {
+       if (temp->rollNo == s->rollNo) {
+           cout << "Roll Number already exists!\n";
+           delete s;
+           return;
+       }
+       temp = temp->next;
+   }
+ 
+   cout << "Enter Student Name: ";
+   cin >> s->name;
+ 
+   cout << "Enter Age: ";
+   cin >> s->age;
+ 
+   s->courses = NULL;
+ 
+   // Insert into student linked list
+   s->next = head;
+   head = s;
+ 
+   // Insert into hash table using chaining
+   Student* h = new Student;
+   h->rollNo = s->rollNo;
+   h->name = s->name;
+   h->age = s->age;
+   h->courses = NULL;
+   h->next = hashTable[index];
+ 
+   hashTable[index] = h;
+ 
+   cout << "Student registered successfully!\n";
+}
+ 
+// Search student using hash table
+void searchStudent() {
+   int rollNo;
+ 
+   cout << "Enter Roll Number to search: ";
+   cin >> rollNo;
+ 
+   int index = hashFunction(rollNo);
+   Student* temp = hashTable[index];
+ 
+   while (temp != NULL) {
+       if (temp->rollNo == rollNo) {
+           cout << "\nStudent Found!\n";
+           cout << "Roll Number: " << temp->rollNo << endl;
+           cout << "Name: " << temp->name << endl;
+           cout << "Age: " << temp->age << endl;
+           return;
+       }
+       temp = temp->next;
+   }
+ 
+   cout << "Student not found!\n";
+}
+ 
+// Update student information
+void updateStudent() {
+   int rollNo;
+ 
+   cout << "Enter Roll Number to update: ";
+   cin >> rollNo;
+ 
+   int index = hashFunction(rollNo);
+   Student* temp = hashTable[index];
+ 
+   while (temp != NULL) {
+       if (temp->rollNo == rollNo) {
+           cout << "Enter New Name: ";
+           cin >> temp->name;
+ 
+           cout << "Enter New Age: ";
+           cin >> temp->age;
+ 
+           // Update main linked list
+           Student* s = head;
+ 
+           while (s != NULL) {
+               if (s->rollNo == rollNo) {
+                   s->name = temp->name;
+                   s->age = temp->age;
+                   break;
+               }
+               s = s->next;
+           }
+ 
+           cout << "Student information updated!\n";
+           return;
+       }
+       temp = temp->next;
+   }
+ 
+   cout << "Student not found!\n";
+}
+ 
+// Enroll student in a course
+void enrollCourse() {
+   int rollNo;
+ 
+   cout << "Enter Roll Number: ";
+   cin >> rollNo;
+ 
+   Student* s = head;
+ 
+   while (s != NULL && s->rollNo != rollNo) {
+       s = s->next;
+   }
+ 
+   if (s == NULL) {
+       cout << "Student not found!\n";
+       return;
+   }
+ 
+   Course* c = new Course;
+ 
+   cout << "Enter Course Name: ";
+   cin >> c->courseName;
+ 
+   c->next = s->courses;
+   s->courses = c;
+ 
+   cout << "Course enrolled successfully!\n";
+}
+ 
+// Withdraw student from a course
+void withdrawCourse() {
+   int rollNo;
+   string courseName;
+ 
+   cout << "Enter Roll Number: ";
+   cin >> rollNo;
+ 
+   Student* s = head;
+ 
+   while (s != NULL && s->rollNo != rollNo) {
+       s = s->next;
+   }
+ 
+   if (s == NULL) {
+       cout << "Student not found!\n";
+       return;
+   }
+ 
+   cout << "Enter Course Name to withdraw: ";
+   cin >> courseName;
+ 
+   Course* temp = s->courses;
+   Course* prev = NULL;
+ 
+   while (temp != NULL && temp->courseName != courseName) {
+       prev = temp;
+       temp = temp->next;
+   }
+ 
+   if (temp == NULL) {
+       cout << "Course not found!\n";
+       return;
+   }
+ 
+   if (prev == NULL)
+       s->courses = temp->next;
+   else
+       prev->next = temp->next;
+ 
+   delete temp;
+ 
+   cout << "Course withdrawn successfully!\n";
+}
+ 
+// Remove student record
+void removeStudent() {
+   int rollNo;
+ 
+   cout << "Enter Roll Number to remove: ";
+   cin >> rollNo;
+ 
+   // Remove from main linked list
+   Student* temp = head;
+   Student* prev = NULL;
+ 
+   while (temp != NULL && temp->rollNo != rollNo) {
+       prev = temp;
+       temp = temp->next;
+   }
+ 
+   if (temp == NULL) {
+       cout << "Student not found!\n";
+       return;
+   }
+ 
+   if (prev == NULL)
+       head = temp->next;
+   else
+       prev->next = temp->next;
+ 
+   // Delete enrolled courses
+   Course* c = temp->courses;
+ 
+   while (c != NULL) {
+       Course* nextCourse = c->next;
+       delete c;
+       c = nextCourse;
+   }
+ 
+   delete temp;
+ 
+   // Remove from hash table
+   int index = hashFunction(rollNo);
+   Student* h = hashTable[index];
+   Student* hprev = NULL;
+ 
+   while (h != NULL && h->rollNo != rollNo) {
+       hprev = h;
+       h = h->next;
+   }
+ 
+   if (h != NULL) {
+       if (hprev == NULL)
+           hashTable[index] = h->next;
+       else
+           hprev->next = h->next;
+ 
+       delete h;
+   }
+ 
+   cout << "Student record removed successfully!\n";
+}
+ 
+// Display all students
+void displayStudents() {
+   if (head == NULL) {
+       cout << "No student records available!\n";
+       return;
+   }
+ 
+   Student* temp = head;
+ 
+   cout << "\n===== STUDENT RECORDS =====\n";
+ 
+   while (temp != NULL) {
+       cout << "Roll Number: " << temp->rollNo << endl;
+       cout << "Name: " << temp->name << endl;
+       cout << "Age: " << temp->age << endl;
+ 
+       cout << "Enrolled Courses: ";
+ 
+       Course* c = temp->courses;
+ 
+       if (c == NULL)
+           cout << "None";
+ 
+       while (c != NULL) {
+           cout << c->courseName << " ";
+           c = c->next;
+       }
+ 
+       cout << "\n----------------------\n";
+       temp = temp->next;
+   }
+}
+ 
+// Main function
+int main() {
+   int choice;
+ 
+   do {
+       cout << "\n===== UNIVERSITY STUDENT MANAGEMENT =====\n";
+       cout << "1. Register Student\n";
+       cout << "2. Search Student\n";
+       cout << "3. Update Student\n";
+       cout << "4. Enroll in Course\n";
+       cout << "5. Withdraw from Course\n";
+       cout << "6. Remove Student\n";
+       cout << "7. Display All Students\n";
+       cout << "8. Exit\n";
+ 
+       cout << "Enter your choice: ";
+       cin >> choice;
+ 
+       switch (choice) {
+           case 1:
+               registerStudent();
+               break;
+ 
+           case 2:
+               searchStudent();
+               break;
+ 
+           case 3:
+               updateStudent();
+               break;
+ 
+           case 4:
+               enrollCourse();
+               break;
+ 
+           case 5:
+               withdrawCourse();
+               break;
+ 
+           case 6:
+               removeStudent();
+               break;
+ 
+           case 7:
+               displayStudents();
+               break;
+ 
+           case 8:
+               cout << "Exiting University Management System...\n";
+               break;
+ 
+           default:
+               cout << "Invalid choice!\n";
+       }
+ 
+   } while (choice != 8);
+ 
+   return 0;
+}
+ 
+OUTPUT:
+===== UNIVERSITY STUDENT MANAGEMENT =====
+ 
+1. Register Student
+2. Search Student
+3. Update Student
+4. Enroll in Course
+5. Withdraw from Course
+6. Remove Student
+7. Display All Students
+8. Exit
+ 
+Enter your choice: 1
+Enter Roll Number: 101
+Enter Student Name: Rahul
+Enter Age: 20
+Student registered successfully!
+ 
+Enter your choice: 1
+Enter Roll Number: 111
+Enter Student Name: Aman
+Enter Age: 19
+Student registered successfully!
+ 
+Enter your choice: 4
+Enter Roll Number: 101
+Enter Course Name: Python
+Course enrolled successfully!
+ 
+Enter your choice: 4
+Enter Roll Number: 101
+Enter Course Name: Mathematics
+Course enrolled successfully!
+ 
+Enter your choice: 2
+Enter Roll Number to search: 101
+ 
+Student Found!
+Roll Number: 101
+Name: Rahul
+Age: 20
+ 
+Enter your choice: 3
+Enter Roll Number to update: 101
+Enter New Name: Rahul
+Enter New Age: 21
+Student information updated!
+ 
+Enter your choice: 5
+Enter Roll Number: 101
+Enter Course Name to withdraw: Python
+Course withdrawn successfully!
+ 
+Enter your choice: 7
+ 
+===== STUDENT RECORDS =====
+Roll Number: 111
+Name: Aman
+Age: 19
+Enrolled Courses: None
+----------------------
+Roll Number: 101
+Name: Rahul
+Age: 21
+Enrolled Courses: Mathematics
+----------------------
+ 
+Enter your choice: 6
+Enter Roll Number to remove: 111
+Student record removed successfully!
+ 
+Enter your choice: 8
+Exiting University Management System...
+
+
+
+NAME : ANUJA KENJALE 
+ROLL NO : 78
